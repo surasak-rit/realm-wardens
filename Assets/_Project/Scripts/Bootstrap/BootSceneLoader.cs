@@ -1,24 +1,34 @@
+using RealmWardens.Core.Save;
+using RealmWardens.Core.Services;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace RealmWardens.Bootstrap
 {
     /// <summary>
-    /// Lives in the Boot scene (build index 0). Loads the first real scene.
-    /// Phase 1 changes the target to CharacterCreation when no profile exists.
+    /// Lives in the Boot scene (build index 0). No character yet → character creator; otherwise → the game.
     /// </summary>
     public sealed class BootSceneLoader : MonoBehaviour
     {
-        [SerializeField] private string _firstScene = "Sandbox";
+        [SerializeField] private string _creationScene = "CharacterCreation";
+        [SerializeField] private string _gameScene = "Sandbox";
 
         private void Start()
         {
-            if (string.IsNullOrEmpty(_firstScene))
+            string target = HasCharacter() ? _gameScene : _creationScene;
+            if (string.IsNullOrEmpty(target))
             {
-                Debug.LogError("[Boot] First scene is not set.", this);
+                Debug.LogError("[Boot] Target scene is not set.", this);
                 return;
             }
-            SceneManager.LoadScene(_firstScene);
+            SceneManager.LoadScene(target);
+        }
+
+        private static bool HasCharacter()
+        {
+            if (!ServiceLocator.Global.TryGet<SaveSystem<GameSaveData>>(out var save) || save.Data == null)
+                return false;
+            return save.Data.HasCharacter;
         }
     }
 }

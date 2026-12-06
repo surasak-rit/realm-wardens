@@ -11,8 +11,12 @@
 2. ปิด Unity แล้วคัดลอกไฟล์ทั้งหมดในชุดนี้ไปทับที่ root ของโปรเจกต์ (โฟลเดอร์ `Assets/` จะรวมกัน)
 3. เปิดโปรเจกต์ → รอคอมไพล์ → เมนู **Tools → RealmWardens → Setup → Run All**
    - ถ้า Unity ถามให้เปิด Input System backend ใหม่ ให้ตอบ **Yes** (editor จะรีสตาร์ต)
-4. เปิด `Assets/_Project/Scenes/Sandbox.unity` แล้วกด Play
-5. Window → General → Test Runner → EditMode → Run All (ต้องผ่าน 34 รายการ)
+4. **Window → TextMeshPro → Import TMP Essential Resources** (ถ้ายังไม่เคย) แล้วกด
+   **Tools → RealmWardens → Setup → 3. Build Scenes** อีกครั้ง (สร้างฉาก CharacterCreation + ใช้ Input System UI module)
+5. เปิด `Assets/_Project/Scenes/Boot.unity` แล้วกด Play → สร้างตัวละคร → เข้า Sandbox
+   - หยุด Play แล้วกด Play ใหม่ → ต้องเข้า Sandbox ทันทีพร้อมตัวละครเดิม
+   - สร้างใหม่: **Tools → RealmWardens → Save → Delete Save**
+6. Window → General → Test Runner → EditMode → Run All (ต้องผ่าน 71 รายการ)
 
 ## รัน tests นอก Unity
 ```

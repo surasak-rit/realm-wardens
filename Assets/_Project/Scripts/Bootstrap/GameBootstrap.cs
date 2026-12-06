@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using RealmWardens.Core.Events;
+using RealmWardens.Core.Character;
 using RealmWardens.Core.Save;
+using RealmWardens.Core.Save.Migrations;
 using RealmWardens.Core.Services;
 using UnityEngine;
 
@@ -22,8 +24,8 @@ namespace RealmWardens.Bootstrap
     [DefaultExecutionOrder(-10000)]
     public sealed class GameBootstrap : MonoBehaviour
     {
-        /// <summary>Bump when GameSaveData changes shape, and add a migration.</summary>
-        public const int SaveVersion = 1;
+        /// <summary>Save schema version. To change it, bump <see cref="GameSaveData.CurrentVersion"/> and add a migration.</summary>
+        public const int SaveVersion = GameSaveData.CurrentVersion;
         public const int TargetFrameRate = 60;
         public const string SaveFolderName = "saves";
 
@@ -67,7 +69,8 @@ namespace RealmWardens.Bootstrap
             _save = new SaveSystem<GameSaveData>(
                 new FileSaveStorage(SaveDirectory),
                 new UnityJsonSerializer(),
-                SaveVersion);
+                SaveVersion,
+                migrations: GameSaveMigrations.All);
 
             SaveLoadResult result;
             try
@@ -89,6 +92,7 @@ namespace RealmWardens.Bootstrap
             {
                 if (result == SaveLoadResult.NewGame || result == SaveLoadResult.Corrupted)
                     _save.Data.createdUtc = DateTime.UtcNow.ToString("o");
+                if (_save.Data.profile == null) _save.Data.profile = new CharacterProfile();
                 if (result != SaveLoadResult.Loaded)
                     Debug.Log($"[Bootstrap] Save: {result}");
             }

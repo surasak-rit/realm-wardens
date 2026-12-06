@@ -1,0 +1,20 @@
+{
+    "name": "RealmWardens.Player",
+    "rootNamespace": "RealmWardens.Player",
+    "references": [
+        "RealmWardens.Core",
+        "RealmWardens.Bootstrap",
+        "RealmWardens.Character",
+        "RealmWardens.Classes",
+        "RealmWardens.Data"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

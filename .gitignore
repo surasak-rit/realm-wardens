@@ -45,3 +45,4 @@ crashlytics-build.properties
 # Local tooling
 /tools/CoreTests/bin/
 /tools/CoreTests/obj/
+!/tools/CoreTests/CoreTests.csproj

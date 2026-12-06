@@ -35,15 +35,19 @@ Assets/_Project/
   Scenes/ (Boot, CharacterCreation, Hub, Gameplay, Sandbox)
   Scripts/
     Core/        (ไม่อ้าง UnityEngine — noEngineReferences) Events/EventBus, Services/ServiceLocator,
-                  Pooling/Pool, Save/(SaveSystem, FileSaveStorage, GameSaveData), Randomness/(SeededRandom, StableHash)
+                  Pooling/Pool, Save/(SaveSystem, FileSaveStorage, GameSaveData, Migrations/), Randomness/(SeededRandom, StableHash),
+                  Stats/(StatBlock, StatModifier, StatCalculator, RaceBalance),
+                  Character/(CharacterProfile, CharacterCatalog, CharacterProfileValidator, CharacterCreationFlow,
+                             CharacterNameRules, AppearanceRandomizer, ColorHex, WeaponType, PassiveKind)
     Bootstrap/   (GameBootstrap, BootSceneLoader, UnityJsonSerializer, GameObjectPool, PooledObject)
-    Character/   (CharacterProfile, CharacterAppearance, RaceDefinition, AppearancePartDefinition,
-                  CharacterStats, PassiveEffect)
-    Classes/     (ClassDefinition, WeaponType, BasicAttack, ClassAnimatorBinder)
+    Character/   (CharacterAppearance, RaceDefinition, AppearancePartDefinition, PassiveEffect, PrimitivePiece)
+                  — CharacterProfile / WeaponType / StatCalculator อยู่ใน Core เพื่อให้ test นอก Unity ได้
+    Classes/     (ClassDefinition (+ ComputeStats), BasicAttack, ClassAnimatorBinder)
     Skills/      (SkillDefinition, SkillEffect + effect types, SkillCaster, Cooldowns, StatusEffects,
                   SkillTreeDefinition, SkillNode, SkillAllocation, SkillTreeValidator)
-    Creation/    (CharacterCreationController, RaceSelectView, ClassSelectView, CustomizeView, PreviewStage)
-    Player/      (PlayerController, PlayerAnimator, GearSlotManager, BoneSockets)
+    Creation/    (CharacterCreationController, RaceSelectView, ClassSelectView, CustomizeView, NameView, ConfirmView,
+                  PreviewStage, OptionList, OptionCycler, StatBar)
+    Player/      (PlayerCharacterLoader, PlayerController, PlayerAnimator, GearSlotManager, BoneSockets)
     Gear/        (GearBase, Targeting, Projectile, GearDefinition, GearInstance)
     Loot/        (LootTable, LootRoller, PityCounter, CraftingRecipe, ForgeService)
     Essence/     (EssenceDefinition, EssenceClassVariant, EssenceMastery, EssenceDropRules,
@@ -56,11 +60,11 @@ Assets/_Project/
     World/       (ZoneManager, Portal, LevelModifier)
     UI/          (HUD, Joystick, SkillButtons, SkillTreeView, Minimap, Popups, Wardrobe, ForgeView,
                   EssenceRevealPopup, CodexView)
-    Data/        (ScriptableObject definitions)
+    Data/        (CharacterDatabase — registry ของ race/class/part ค้นด้วย id; SO รวมอื่น ๆ)
   Data/ (Races, Classes, Skills/<Class>, SkillTrees, AppearanceParts, Gear, Loot, Recipes, Essences, Enemies, Bosses/Affixes, Zones)
   Settings/ (URP assets, Input actions)
 Assets/Editor/   (scene/prefab builder scripts)
-Assets/Tests/    (EditMode, PlayMode)
+Assets/Tests/    (EditMode = logic ล้วน รันได้ทั้ง Unity และ tools/CoreTests, EditModeUnity = ต้องใช้ Unity เช่น JsonUtility, PlayMode)
 tools/CoreTests/ (รัน Core + EditMode tests นอก Unity ด้วย dotnet — มี NUnit shim, ไม่ต้องใช้ NuGet)
 docs/            (GDD.md, CHANGELOG.md)
 ```
@@ -68,7 +72,8 @@ docs/            (GDD.md, CHANGELOG.md)
 ## 4. Coding Conventions
 - **Core services ที่มีแล้ว (Phase 0):** เข้าถึงผ่าน `ServiceLocator.Global.Get<T>()` ใน Awake/Start แล้ว cache ไว้
   - `EventBus` — event เป็น `readonly struct`
-  - `SaveSystem<GameSaveData>` — เพิ่ม field ใน `GameSaveData` แล้วต้อง bump `GameBootstrap.SaveVersion` + เขียน `ISaveMigration`
+  - `SaveSystem<GameSaveData>` — เพิ่ม field ใน `GameSaveData` แล้วต้อง bump `GameSaveData.CurrentVersion`
+    (`GameBootstrap.SaveVersion` อ่านค่านี้) + เขียน `ISaveMigration` แล้วเพิ่มใน `GameSaveMigrations.All`
   - `GameBootstrap` สร้างตัวเองอัตโนมัติก่อนโหลด scene แรก → กด Play ได้ทุก scene
   - การสุ่มที่ต้องทำซ้ำได้ใช้ `SeededRandom` + `StableHash` เท่านั้น (ห้าม `System.Random`, `UnityEngine.Random`, `string.GetHashCode`)
 - หนึ่ง class ต่อหนึ่งไฟล์, namespace `RealmWardens.<Folder>`
@@ -100,7 +105,7 @@ docs/            (GDD.md, CHANGELOG.md)
 - URP Mobile settings, Input Actions, Core (EventBus, ObjectPool, ServiceLocator, SaveSystem เบื้องต้น)
 - ✅ เสร็จเมื่อ: เปิดโปรเจกต์ไม่มี error, test ผ่าน
 
-### Phase 1 — Character Data & Creation  _(อ้างอิง GDD 3.1, 3.2)_
+### Phase 1 — Character Data & Creation  _(อ้างอิง GDD 3.1, 3.2)_  ✅ โค้ดเสร็จแล้ว (2026-12-06) — รอตรวจใน Unity Editor
 - `RaceDefinition`, `ClassDefinition` (7 คลาส, stat + WeaponType), `AppearancePartDefinition`, `CharacterProfile`, `StatCalculator`
 - ฉาก CharacterCreation: เลือกเผ่า 4 เผ่า → เลือกคลาส 7 คลาส (placeholder อาวุธ) → ปรับสี/ชิ้นส่วน → ตั้งชื่อ, preview หมุนได้
 - Save/Load profile; ถ้ายังไม่มี profile → Boot ไปหน้าสร้างตัวละคร, ถ้ามีแล้ว → เข้าเกมเลย

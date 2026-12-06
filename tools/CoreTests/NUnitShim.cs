@@ -41,6 +41,15 @@ namespace NUnit.Framework
         static bool IsNumber(object o) => o is int || o is uint || o is long || o is float || o is double || o is decimal || o is short || o is byte;
     }
 
+    public static class StringAssert
+    {
+        public static void StartsWith(string expected, string actual)
+        {
+            if (actual == null || !actual.StartsWith(expected, StringComparison.Ordinal))
+                throw new AssertionException($"Expected text starting with \"{expected}\" but was \"{actual}\"");
+        }
+    }
+
     public static class CollectionAssert
     {
         public static void AreEqual(IEnumerable expected, IEnumerable actual)

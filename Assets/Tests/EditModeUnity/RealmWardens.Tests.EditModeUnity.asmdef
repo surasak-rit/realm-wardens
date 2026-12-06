@@ -1,0 +1,28 @@
+{
+    "name": "RealmWardens.Tests.EditModeUnity",
+    "rootNamespace": "RealmWardens.Tests",
+    "references": [
+        "RealmWardens.Core",
+        "RealmWardens.Bootstrap",
+        "RealmWardens.Character",
+        "RealmWardens.Classes",
+        "RealmWardens.Data",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using RealmWardens.Bootstrap;
+using RealmWardens.Character;
+using RealmWardens.Data;
+using RealmWardens.Player;
 using RealmWardens.Core.Randomness;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -11,8 +14,8 @@ using UnityEngine.SceneManagement;
 namespace RealmWardens.EditorTools
 {
     /// <summary>
-    /// Builds the Boot and Sandbox scenes from code (never edit .unity YAML by hand).
-    /// Re-running overwrites both scenes.
+    /// Builds the Boot and Sandbox scenes from code (never edit .unity YAML by hand), then the
+    /// character creation scene (<see cref="CreationSceneBuilder"/>). Re-running overwrites them.
     /// </summary>
     public static class SceneBuilder
     {
@@ -26,7 +29,7 @@ namespace RealmWardens.EditorTools
         private const float CameraFov = 38f;
         private const float CameraDistance = 24f;
 
-        [MenuItem("Tools/RealmWardens/Setup/3. Build Boot + Sandbox Scenes", priority = 13)]
+        [MenuItem("Tools/RealmWardens/Setup/3. Build Scenes (Boot, Sandbox, CharacterCreation)", priority = 13)]
         public static void BuildScenes()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -34,15 +37,21 @@ namespace RealmWardens.EditorTools
 
             BuildBootScene();
             BuildSandboxScene();
+            CreationSceneBuilder.Build(); // skipped with a dialog if TMP essentials are missing
 
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(BootScenePath, true),
-                new EditorBuildSettingsScene(SandboxScenePath, true),
-            };
-
+            SyncBuildSettings();
             AssetDatabase.SaveAssets();
-            Debug.Log("[Setup] Scenes built: Boot (index 0) → Sandbox. Press Play in either scene.");
+            Debug.Log("[Setup] Scenes built. Press Play in Boot: no character → CharacterCreation, otherwise → Sandbox.");
+        }
+
+        /// <summary>Build order: Boot (index 0), CharacterCreation, Sandbox — only scenes that exist.</summary>
+        public static void SyncBuildSettings()
+        {
+            var scenes = new List<EditorBuildSettingsScene>();
+            foreach (var path in new[] { BootScenePath, CreationSceneBuilder.ScenePath, SandboxScenePath })
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+                    scenes.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
         }
 
         private static void BuildBootScene()
@@ -122,11 +131,23 @@ namespace RealmWardens.EditorTools
             CreateWall(walls, new Vector3(-12f, 1f, 18f), new Vector3(6f, 2f, 1.5f), -20f, matStone);
             CreateWall(walls, new Vector3(4f, 1.5f, 26f), new Vector3(12f, 3f, 2f), 0f, matStone);
 
-            // Player placeholder (replaced by the created character in Phase 2).
-            var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            player.name = "Player (placeholder)";
-            player.transform.position = new Vector3(0f, 1f, 0f);
-            Assign(player, matPlayer);
+            // Player: built from the saved character profile (movement arrives in Phase 2).
+            var db = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharacterDataBuilder.DatabasePath);
+            if (db == null) db = CharacterDataBuilder.Build(false);
+            var player = new GameObject("Player");
+            var appearance = player.AddComponent<CharacterAppearance>();
+            appearance.PlaceholderMaterial = db.PlaceholderMaterial;
+            var loader = player.AddComponent<PlayerCharacterLoader>();
+
+            var fallback = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            fallback.name = "Fallback (no saved character)";
+            fallback.transform.SetParent(player.transform, false);
+            fallback.transform.localPosition = new Vector3(0f, 1f, 0f);
+            Assign(fallback, matPlayer);
+            fallback.SetActive(false);
+
+            CreationSceneBuilder.Wire(loader, "_database", db);
+            CreationSceneBuilder.Wire(loader, "_fallbackVisual", fallback);
 
             // Fixed-angle follow camera placeholder (Cinemachine replaces this in Phase 2).
             var camGo = new GameObject("Main Camera");
@@ -140,7 +161,7 @@ namespace RealmWardens.EditorTools
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>();
             var rot = Quaternion.Euler(CameraPitch, 0f, 0f);
-            camGo.transform.SetPositionAndRotation(player.transform.position - rot * Vector3.forward * CameraDistance, rot);
+            camGo.transform.SetPositionAndRotation(player.transform.position + Vector3.up - rot * Vector3.forward * CameraDistance, rot);
 
             EditorSceneManager.SaveScene(scene, SandboxScenePath);
         }
@@ -184,7 +205,7 @@ namespace RealmWardens.EditorTools
             if (r != null) r.sharedMaterial = mat;
         }
 
-        private static Material GetOrCreateMaterial(string name, Color color)
+        public static Material GetOrCreateMaterial(string name, Color color)
         {
             string assetPath = $"{MaterialsFolder}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(assetPath);

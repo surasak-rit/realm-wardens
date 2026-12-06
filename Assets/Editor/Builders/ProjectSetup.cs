@@ -10,7 +10,7 @@ namespace RealmWardens.EditorTools
 {
     /// <summary>
     /// One-click project setup. Menu: Tools/RealmWardens/Setup/...
-    /// Run in order: 1 → 2 → 3 (or "Run All").
+    /// Run in order: 1 → 2 → 3 → 4 (or "Run All").
     /// </summary>
     public static class ProjectSetup
     {
@@ -48,11 +48,12 @@ namespace RealmWardens.EditorTools
 
         private static AddAndRemoveRequest s_packageRequest;
 
-        [MenuItem("Tools/RealmWardens/Setup/Run All (2 → 3 → 1)", priority = 0)]
+        [MenuItem("Tools/RealmWardens/Setup/Run All (2 → data → 3 → 1)", priority = 0)]
         public static void RunAll()
         {
             ConfigureProject();
-            SceneBuilder.BuildScenes();
+            CharacterDataBuilder.Build(false);
+            SceneBuilder.BuildScenes(); // also builds the character creation scene (step 4)
             // Packages last: installing them triggers a recompile / possible editor restart prompt.
             InstallPackages();
         }
@@ -148,7 +149,7 @@ namespace RealmWardens.EditorTools
             foreach (var folder in Folders) CreateFolderRecursive(folder);
         }
 
-        private static void CreateFolderRecursive(string path)
+        public static void CreateFolderRecursive(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             var parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
