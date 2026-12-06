@@ -9,8 +9,8 @@ using UnityEngine;
 namespace RealmWardens.Player
 {
     /// <summary>
-    /// Builds the saved character on this object when the scene starts (Phase 1: proves the profile
-    /// survives a restart; Phase 2 adds movement and animation on top).
+    /// Builds the saved character on this object when the scene starts, then hands the stats and
+    /// class to movement (<see cref="PlayerController"/>) and animation (<see cref="PlayerAnimator"/>).
     /// Parts/colors that no longer exist in the data are repaired and the save is updated.
     /// </summary>
     [RequireComponent(typeof(CharacterAppearance))]
@@ -19,6 +19,9 @@ namespace RealmWardens.Player
         [SerializeField] private CharacterDatabase _database;
         [Tooltip("Shown when there is no saved character (e.g. pressing Play directly in this scene).")]
         [SerializeField] private GameObject _fallbackVisual;
+
+        [SerializeField] private PlayerController _controller;
+        [SerializeField] private PlayerAnimator _animator;
 
         private CharacterAppearance _appearance;
 
@@ -70,6 +73,8 @@ namespace RealmWardens.Player
             _appearance.SetWeapon(cls.WeaponPieces, cls.WeaponPrefab);
 
             var stats = cls.ComputeStats(race);
+            if (_controller != null) _controller.SetMoveSpeed(stats.moveSpeed);
+            if (_animator != null) _animator.Bind(cls);
             Debug.Log($"[Player] Loaded {Profile} — {stats}", this);
         }
     }

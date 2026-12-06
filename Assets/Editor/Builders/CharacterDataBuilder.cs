@@ -329,13 +329,17 @@ namespace RealmWardens.EditorTools
             Seed<AppearancePartDefinition>($"{PartsFolder}/Part_{id}.asset", overwrite,
                 a => a.EditorInit(id, name, slot, new string[0], pieces));
 
+        private const float HipX = 0.12f; // must match CharacterAppearance placeholder rig
+        private const float HipY = 0.34f;
+
         private static PrimitivePiece[] BodyPieces(float torsoWidth, float torsoDepth, float legX, float legSize, float handSize, float armSize) => new[]
         {
             P(PrimitiveType.Sphere, PartAnchor.Head, Vector3.zero, Vector3.one * 0.62f, PieceTint.Skin),
             P(PrimitiveType.Capsule, PartAnchor.Torso, Vector3.zero, new Vector3(torsoWidth, 0.3f, torsoDepth), PieceTint.Outfit),
             P(PrimitiveType.Cube, PartAnchor.Torso, new Vector3(0f, -0.12f, 0f), new Vector3(torsoWidth + 0.02f, 0.07f, torsoDepth + 0.02f), PieceTint.OutfitDark),
-            P(PrimitiveType.Capsule, PartAnchor.Root, new Vector3(legX, legSize, 0f), Vector3.one * legSize, PieceTint.OutfitDark),
-            P(PrimitiveType.Capsule, PartAnchor.Root, new Vector3(-legX, legSize, 0f), Vector3.one * legSize, PieceTint.OutfitDark),
+            // Legs hang from the hip anchors (y 0.34, x ±0.12) so the run cycle can swing them.
+            P(PrimitiveType.Capsule, PartAnchor.LegRight, new Vector3(legX - HipX, legSize - HipY, 0f), Vector3.one * legSize, PieceTint.OutfitDark),
+            P(PrimitiveType.Capsule, PartAnchor.LegLeft, new Vector3(HipX - legX, legSize - HipY, 0f), Vector3.one * legSize, PieceTint.OutfitDark),
             P(PrimitiveType.Capsule, PartAnchor.ArmRight, new Vector3(0f, -0.16f, 0.03f), new Vector3(armSize, 0.15f, armSize), PieceTint.Outfit),
             P(PrimitiveType.Capsule, PartAnchor.ArmLeft, new Vector3(0f, -0.16f, 0.03f), new Vector3(armSize, 0.15f, armSize), PieceTint.Outfit),
             P(PrimitiveType.Sphere, PartAnchor.HandRight, Vector3.zero, Vector3.one * handSize, PieceTint.Skin),

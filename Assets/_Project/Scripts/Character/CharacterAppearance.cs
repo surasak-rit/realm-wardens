@@ -22,6 +22,8 @@ namespace RealmWardens.Character
         private static readonly Vector3 ArmLeftPos = new Vector3(-0.3f, 0.84f, 0f);
         private static readonly Vector3 HandOffset = new Vector3(0f, -0.34f, 0.06f);
         private static readonly Vector3 BackPos = new Vector3(0f, 0.72f, -0.22f);
+        private static readonly Vector3 LegRightPos = new Vector3(0.12f, 0.34f, 0f);
+        private static readonly Vector3 LegLeftPos = new Vector3(-0.12f, 0.34f, 0f);
         private const float OutfitDarken = 0.65f;
 
         [Tooltip("Shared material for primitive pieces (URP Simple Lit). Tinted per renderer.")]
@@ -35,6 +37,8 @@ namespace RealmWardens.Character
         private Transform _visualRoot;
         private Transform _rigRoot;
         private Dictionary<string, Transform> _bonesByName;
+        private Animator _rigAnimator;
+        private bool _usesPlaceholderRig;
 
         private struct TintedRenderer
         {
@@ -48,6 +52,15 @@ namespace RealmWardens.Character
         public Transform VisualRoot => _visualRoot;
 
         public bool IsBuilt => _visualRoot != null;
+
+        /// <summary>Animator of the race's Humanoid rig; null for the primitive placeholder rig.</summary>
+        public Animator RigAnimator => _rigAnimator;
+
+        /// <summary>True when the primitive placeholder rig is used (animate it with <see cref="PlaceholderRigAnimator"/>).</summary>
+        public bool IsPlaceholderRig => _visualRoot != null && _usesPlaceholderRig;
+
+        /// <summary>Raised after every <see cref="Build"/>.</summary>
+        public event System.Action Built;
 
         public Material PlaceholderMaterial
         {
@@ -93,6 +106,7 @@ namespace RealmWardens.Character
             }
 
             ApplyColors(profile);
+            Built?.Invoke();
         }
 
         /// <summary>Updates colors only (cheap; no objects created).</summary>
@@ -135,6 +149,7 @@ namespace RealmWardens.Character
             _visualRoot = null;
             _rigRoot = null;
             _bonesByName = null;
+            _rigAnimator = null;
             _anchors.Clear();
             _tinted.Clear();
             _weaponObjects.Clear();
@@ -142,6 +157,7 @@ namespace RealmWardens.Character
 
         private void BuildPlaceholderRig()
         {
+            _usesPlaceholderRig = true;
             _rigRoot = _visualRoot;
             _anchors[PartAnchor.Root] = _visualRoot;
             _anchors[PartAnchor.Torso] = NewAnchor("Torso", _visualRoot, TorsoPos);
@@ -153,10 +169,13 @@ namespace RealmWardens.Character
             _anchors[PartAnchor.ArmLeft] = armL;
             _anchors[PartAnchor.HandRight] = NewAnchor("HandR", armR, HandOffset);
             _anchors[PartAnchor.HandLeft] = NewAnchor("HandL", armL, HandOffset);
+            _anchors[PartAnchor.LegRight] = NewAnchor("LegR", _visualRoot, LegRightPos);
+            _anchors[PartAnchor.LegLeft] = NewAnchor("LegL", _visualRoot, LegLeftPos);
         }
 
         private void BuildHumanoidRig(GameObject rigPrefab)
         {
+            _usesPlaceholderRig = false;
             var rig = Instantiate(rigPrefab, _visualRoot, false);
             _rigRoot = rig.transform;
             _bonesByName = new Dictionary<string, Transform>();
@@ -175,7 +194,10 @@ namespace RealmWardens.Character
             _anchors[PartAnchor.ArmLeft] = Bone(HumanBodyBones.LeftUpperArm) ?? _rigRoot;
             _anchors[PartAnchor.HandRight] = Bone(HumanBodyBones.RightHand) ?? _rigRoot;
             _anchors[PartAnchor.HandLeft] = Bone(HumanBodyBones.LeftHand) ?? _rigRoot;
-            if (animator == null || !animator.isHuman)
+            _anchors[PartAnchor.LegRight] = Bone(HumanBodyBones.RightUpperLeg) ?? _rigRoot;
+            _anchors[PartAnchor.LegLeft] = Bone(HumanBodyBones.LeftUpperLeg) ?? _rigRoot;
+            _rigAnimator = animator != null && animator.isHuman ? animator : null;
+            if (_rigAnimator == null)
                 Debug.LogWarning($"[Appearance] Rig '{rigPrefab.name}' has no Humanoid Animator; parts attach to its root.", this);
         }
 

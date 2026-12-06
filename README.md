@@ -14,12 +14,17 @@
 4. **Window → TextMeshPro → Import TMP Essential Resources** (ถ้ายังไม่เคย) แล้วกด
    **Tools → RealmWardens → Setup → 3. Build Scenes** อีกครั้ง (สร้างฉาก CharacterCreation + ใช้ Input System UI module)
 5. เปิด `Assets/_Project/Scenes/Boot.unity` แล้วกด Play → สร้างตัวละคร → เข้า Sandbox
+   - เดินด้วย WASD หรือลากเมาส์/นิ้วที่ครึ่งล่างซ้ายของจอ (joystick ลอย) กล้องตามมุม 55°
    - หยุด Play แล้วกด Play ใหม่ → ต้องเข้า Sandbox ทันทีพร้อมตัวละครเดิม
    - สร้างใหม่: **Tools → RealmWardens → Save → Delete Save**
-6. Window → General → Test Runner → EditMode → Run All (ต้องผ่าน 71 รายการ)
+6. Window → General → Test Runner → EditMode → Run All (ต้องผ่าน 78 รายการ)
 
 ## รัน tests นอก Unity
 ```
 cd tools/CoreTests
 dotnet run
 ```
+
+## ใส่ animation จริง (เมื่อมี Humanoid model + clip เช่นจาก Mixamo)
+1. ตั้ง Rig ของ FBX เป็น **Humanoid**, ทำ prefab ที่มี Animator แล้วใส่ใน `Rig Prefab` ของ `RaceDefinition`
+2. เปิด `Art/Animations/<Class>/AOC_<class>.overrideController` แล้วลาก clip ลงช่อง `Placeholder_Idle/Run/Hit/Death/Victory/Attack`

@@ -97,9 +97,11 @@ namespace RealmWardens.EditorTools
             character.transform.SetParent(turntable, false);
             var appearance = character.AddComponent<CharacterAppearance>();
             appearance.PlaceholderMaterial = db.PlaceholderMaterial;
+            var motion = character.AddComponent<PlaceholderRigAnimator>();
 
             var stage = root.AddComponent<PreviewStage>();
             Wire(stage, "_appearance", appearance);
+            Wire(stage, "_motion", motion);
             Wire(stage, "_turntable", turntable);
 
             // Lens shift puts the character in the upper half, above the UI panel.

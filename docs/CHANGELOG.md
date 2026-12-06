@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-06 — Phase 2: Movement, Animation & Camera
+**เพิ่ม**
+- Core `Movement/` (test ได้นอก Unity): `JoystickMath` (dead zone + rescale, origin ตามนิ้วเมื่อเกินขอบ, ตำแหน่ง knob),
+  `MovementMath` (stick → ทิศในโลกตาม yaw กล้อง, เร่ง/หยุดแบบจำกัดอัตรา, หันตามทิศเดินทางสั้นสุด)
+- `PlayerController` — `CharacterController` + Input System action `Gameplay/Move` (WASD / joystick), ความเร็วจาก stat MoveSpeed (race × class),
+  แรงโน้มถ่วง, ไม่ดันเข้ากำแพงค้าง, `SetLocked` ตอนตาย
+- `FloatingJoystick` (UI) — joystick แบบลอยฝั่งล่างซ้าย เขียนค่าเข้า `<Gamepad>/leftStick` ผ่าน `OnScreenControl`
+- Animator ว่าง (`Tools/RealmWardens/Animation/Build Base Animator + Class Overrides`):
+  `AC_PlayerBase` — Base layer: Locomotion (blend Idle↔Run ตาม Speed), Hit, Death (bool), Victory;
+  UpperBody layer (AvatarMask ท่อนบน): Attack × AttackSpeed; clip ทั้งหมดเป็น `Placeholder_*` ว่าง;
+  `AOC_<class>` 7 ไฟล์ใน `Art/Animations/<Class>/` ผูกกับ `ClassDefinition` อัตโนมัติ (สร้างใหม่แล้ว clip ที่ใส่ไว้ไม่หาย)
+- `PlayerAnimator` — rig Humanoid ใช้ Animator + override ของคลาส (`ClassAnimatorBinder`); rig placeholder ใช้ `PlaceholderRigAnimator`
+  (ท่าเดินขา/แขนแกว่ง, idle, โจมตีตามอาวุธ, Hit, Death, Victory) — ทดสอบได้จากเมนูคลิกขวา component: Test/Attack, Hit, Victory, Toggle Death
+- กล้อง Cinemachine 3: `CinemachineCamera` + `CinemachineFollow` (WorldSpace, damping 0.35) มุม 55°, FOV 38, ไม่หมุน
+- Sandbox: Player มี CharacterController/PlayerController/PlayerAnimator, CameraTarget, HUD + EventSystem (Input System UI module)
+- placeholder rig เพิ่ม anchor สะโพก (`PartAnchor.LegRight/LegLeft`) ให้ขาแกว่งได้; `PreviewStage` ใช้ `PlaceholderRigAnimator` ร่วมกัน
+- asmdef ใหม่ `RealmWardens.UI`; `RW_INPUT_SYSTEM` / `RW_CINEMACHINE` (versionDefines) ทำให้คอมไพล์ได้แม้ยังไม่ติดตั้ง package
+- Tests: +7 (`MovementMathTests`)
+
+**ต้องทำหลังอัปเดต**
+- ชิ้นส่วนร่างกายที่สร้างใน Phase 1 ยังติดขากับ Root (ขาไม่แกว่ง) → กด `Tools/RealmWardens/Data/Reset Character Data to Defaults`
+
+**ตรวจแล้ว**
+- `tools/CoreTests`: 75 passed, 0 failed
+- คอมไพล์ผ่าน (reference DLL + stub) ทั้งกรณีมีและไม่มี Input System / Cinemachine; API ของ Cinemachine 3.1.8 และ Input System 1.19 ตรวจกับ source จริง
+
+**ยังไม่ได้ตรวจ**
+- ยังไม่ได้เปิดใน Unity 6: ความลื่นของการเดิน, 60 fps, ความรู้สึกของกล้อง/joystick บนเครื่องจริง
+- Animator ยังไม่มี clip จริง (โมเดล Humanoid จะยืน T-pose จนกว่าจะใส่ clip ใน `AOC_<class>`)
+
 ## 2026-12-06 — Phase 1: Character Data & Creation
 **เพิ่ม**
 - Core (ไม่อ้าง Unity, test ได้ด้วย dotnet):

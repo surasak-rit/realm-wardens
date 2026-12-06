@@ -14,7 +14,8 @@ using UnityEngine.SceneManagement;
 namespace RealmWardens.EditorTools
 {
     /// <summary>
-    /// Builds the Boot and Sandbox scenes from code (never edit .unity YAML by hand), then the
+    /// Builds the Boot and Sandbox scenes from code (Sandbox: player with movement + animation,
+    /// Cinemachine follow camera, floating joystick HUD) (never edit .unity YAML by hand), then the
     /// character creation scene (<see cref="CreationSceneBuilder"/>). Re-running overwrites them.
     /// </summary>
     public static class SceneBuilder
@@ -28,6 +29,8 @@ namespace RealmWardens.EditorTools
         private const float CameraPitch = 55f;
         private const float CameraFov = 38f;
         private const float CameraDistance = 24f;
+        private const float CameraDamping = 0.35f;
+        private const float JoystickRadius = 110f;
 
         [MenuItem("Tools/RealmWardens/Setup/3. Build Scenes (Boot, Sandbox, CharacterCreation)", priority = 13)]
         public static void BuildScenes()
@@ -131,27 +134,89 @@ namespace RealmWardens.EditorTools
             CreateWall(walls, new Vector3(-12f, 1f, 18f), new Vector3(6f, 2f, 1.5f), -20f, matStone);
             CreateWall(walls, new Vector3(4f, 1.5f, 26f), new Vector3(12f, 3f, 2f), 0f, matStone);
 
-            // Player: built from the saved character profile (movement arrives in Phase 2).
+            var player = BuildPlayer(matPlayer);
+            var cameraTarget = new GameObject("CameraTarget").transform;
+            cameraTarget.SetParent(player.transform, false);
+            cameraTarget.localPosition = new Vector3(0f, 1f, 0f);
+            BuildCamera(cameraTarget);
+            BuildHud();
+
+            EditorSceneManager.SaveScene(scene, SandboxScenePath);
+        }
+
+        // ───────────────────────── Player (GDD 3.3) ─────────────────────────
+
+        private static GameObject BuildPlayer(Material fallbackMaterial)
+        {
             var db = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharacterDataBuilder.DatabasePath);
             if (db == null) db = CharacterDataBuilder.Build(false);
+            var baseController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimatorBuilder.ControllerPath);
+            if (baseController == null) baseController = AnimatorBuilder.Build(rebuildController: false);
+
             var player = new GameObject("Player");
+            player.tag = "Player";
+            var body = player.AddComponent<CharacterController>();
+            body.height = 1.5f;
+            body.radius = 0.35f;
+            body.center = new Vector3(0f, 0.75f, 0f);
+            body.stepOffset = 0.3f;
+            body.skinWidth = 0.04f;
+
             var appearance = player.AddComponent<CharacterAppearance>();
             appearance.PlaceholderMaterial = db.PlaceholderMaterial;
+            var placeholderMotion = player.AddComponent<PlaceholderRigAnimator>();
+            var controller = player.AddComponent<PlayerController>();
+            var animator = player.AddComponent<PlayerAnimator>();
             var loader = player.AddComponent<PlayerCharacterLoader>();
 
             var fallback = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             fallback.name = "Fallback (no saved character)";
+            Object.DestroyImmediate(fallback.GetComponent<Collider>());
             fallback.transform.SetParent(player.transform, false);
-            fallback.transform.localPosition = new Vector3(0f, 1f, 0f);
-            Assign(fallback, matPlayer);
+            fallback.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            fallback.transform.localScale = new Vector3(0.7f, 0.75f, 0.7f);
+            Assign(fallback, fallbackMaterial);
             fallback.SetActive(false);
 
+#if RW_INPUT_SYSTEM
+            var move = FindInputAction("Gameplay/Move");
+            if (move != null) CreationSceneBuilder.Wire(controller, "_moveAction", move);
+            else Debug.LogError($"[Setup] Input action 'Gameplay/Move' not found in {InputActionsPath}.");
+#else
+            Debug.LogWarning("[Setup] Input System package is not installed: the player cannot move. Run Setup → 1. Install Packages, then rebuild the scenes.");
+#endif
+            CreationSceneBuilder.Wire(animator, "_baseController", baseController);
+            CreationSceneBuilder.Wire(animator, "_appearance", appearance);
+            CreationSceneBuilder.Wire(animator, "_placeholder", placeholderMotion);
+            CreationSceneBuilder.Wire(animator, "_controller", controller);
             CreationSceneBuilder.Wire(loader, "_database", db);
             CreationSceneBuilder.Wire(loader, "_fallbackVisual", fallback);
+            CreationSceneBuilder.Wire(loader, "_controller", controller);
+            CreationSceneBuilder.Wire(loader, "_animator", animator);
+            return player;
+        }
 
-            // Fixed-angle follow camera placeholder (Cinemachine replaces this in Phase 2).
-            var camGo = new GameObject("Main Camera");
-            camGo.tag = "MainCamera";
+#if RW_INPUT_SYSTEM
+        private const string InputActionsPath = ProjectSetup.Root + "/Settings/Input/RealmWardensInput.inputactions";
+
+        private static UnityEngine.InputSystem.InputActionReference FindInputAction(string name)
+        {
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(InputActionsPath))
+                if (asset is UnityEngine.InputSystem.InputActionReference r && r.action != null &&
+                    (r.name == name || r.action.actionMap?.name + "/" + r.action.name == name))
+                    return r;
+            return null;
+        }
+#endif
+
+        // ───────────────────────── Camera (GDD 2: 55°, FOV ~38, smooth follow, never rotates) ─────────────────────────
+
+        private static void BuildCamera(Transform target)
+        {
+            var rot = Quaternion.Euler(CameraPitch, 0f, 0f);
+            var offset = rot * Vector3.back * CameraDistance;
+
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = CameraFov;
             cam.nearClipPlane = 0.3f;
@@ -160,10 +225,87 @@ namespace RealmWardens.EditorTools
             cam.backgroundColor = new Color(0.42f, 0.62f, 0.33f);
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>();
-            var rot = Quaternion.Euler(CameraPitch, 0f, 0f);
-            camGo.transform.SetPositionAndRotation(player.transform.position + Vector3.up - rot * Vector3.forward * CameraDistance, rot);
+            camGo.transform.SetPositionAndRotation(target.position + offset, rot);
 
-            EditorSceneManager.SaveScene(scene, SandboxScenePath);
+#if RW_CINEMACHINE
+            camGo.AddComponent<Unity.Cinemachine.CinemachineBrain>();
+
+            var vcamGo = new GameObject("CM Follow Camera");
+            vcamGo.transform.SetPositionAndRotation(target.position + offset, rot);
+            var vcam = vcamGo.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+            vcam.Follow = target;
+            var lens = vcam.Lens;
+            lens.FieldOfView = CameraFov;
+            lens.NearClipPlane = 0.3f;
+            lens.FarClipPlane = 120f;
+            vcam.Lens = lens;
+
+            // Position only: no rotation component, so the camera keeps its fixed 55° pitch.
+            var follow = vcamGo.AddComponent<Unity.Cinemachine.CinemachineFollow>();
+            follow.FollowOffset = offset;
+            var tracker = follow.TrackerSettings;
+            tracker.BindingMode = Unity.Cinemachine.TargetTracking.BindingMode.WorldSpace;
+            tracker.PositionDamping = new Vector3(CameraDamping, CameraDamping, CameraDamping);
+            follow.TrackerSettings = tracker;
+#else
+            Debug.LogWarning("[Setup] Cinemachine 3 is not installed: the camera will not follow. Run Setup → 1. Install Packages, then rebuild the scenes.");
+#endif
+        }
+
+        // ───────────────────────── HUD: floating joystick (GDD 3.3, lower-left) ─────────────────────────
+
+        private static void BuildHud()
+        {
+            var es = new GameObject("EventSystem");
+            es.AddComponent<UnityEngine.EventSystems.EventSystem>();
+#if RW_INPUT_SYSTEM
+            es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+#else
+            es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+#endif
+
+            var canvasGo = new GameObject("HUD", typeof(RectTransform));
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.matchWidthOrHeight = 0f;
+            canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+            // Touch area: lower-left; the right side stays free for skill buttons (Phase 4).
+            var area = new GameObject("JoystickArea", typeof(RectTransform)).GetComponent<RectTransform>();
+            area.SetParent(canvasGo.transform, false);
+            area.anchorMin = new Vector2(0f, 0f);
+            area.anchorMax = new Vector2(0.62f, 0.55f);
+            area.offsetMin = area.offsetMax = Vector2.zero;
+            area.gameObject.AddComponent<UnityEngine.UI.Image>().color = new Color(0f, 0f, 0f, 0f);
+
+            var knobSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            var background = NewImage("Background", area, knobSprite, new Color(1f, 1f, 1f, 0.25f), JoystickRadius * 2f);
+            var knob = NewImage("Knob", background, knobSprite, new Color(1f, 1f, 1f, 0.8f), JoystickRadius * 0.9f);
+
+#if RW_INPUT_SYSTEM
+            var joystick = area.gameObject.AddComponent<RealmWardens.UI.FloatingJoystick>();
+            CreationSceneBuilder.Wire(joystick, "_background", background);
+            CreationSceneBuilder.Wire(joystick, "_knob", knob);
+            var so = new SerializedObject(joystick);
+            so.FindProperty("_radius").floatValue = JoystickRadius;
+            so.ApplyModifiedPropertiesWithoutUndo();
+#endif
+        }
+
+        private static RectTransform NewImage(string name, Transform parent, Sprite sprite, Color color, float size)
+        {
+            var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            var image = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return rt;
         }
 
         private static void CreateTree(Transform parent, Vector3 pos, float scale, Material trunk, Material leaves)

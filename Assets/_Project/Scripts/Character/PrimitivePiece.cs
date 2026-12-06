@@ -15,6 +15,9 @@ namespace RealmWardens.Character
         /// <summary>Shoulder pivot of the right arm (rotating it swings the weapon).</summary>
         ArmRight = 6,
         ArmLeft = 7,
+        /// <summary>Hip pivot of the right leg (rotating it swings the leg).</summary>
+        LegRight = 8,
+        LegLeft = 9,
     }
 
     /// <summary>Which player color tints a piece.</summary>

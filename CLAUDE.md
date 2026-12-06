@@ -36,18 +36,18 @@ Assets/_Project/
   Scripts/
     Core/        (ไม่อ้าง UnityEngine — noEngineReferences) Events/EventBus, Services/ServiceLocator,
                   Pooling/Pool, Save/(SaveSystem, FileSaveStorage, GameSaveData, Migrations/), Randomness/(SeededRandom, StableHash),
-                  Stats/(StatBlock, StatModifier, StatCalculator, RaceBalance),
+                  Stats/(StatBlock, StatModifier, StatCalculator, RaceBalance), Movement/(JoystickMath, MovementMath),
                   Character/(CharacterProfile, CharacterCatalog, CharacterProfileValidator, CharacterCreationFlow,
                              CharacterNameRules, AppearanceRandomizer, ColorHex, WeaponType, PassiveKind)
     Bootstrap/   (GameBootstrap, BootSceneLoader, UnityJsonSerializer, GameObjectPool, PooledObject)
-    Character/   (CharacterAppearance, RaceDefinition, AppearancePartDefinition, PassiveEffect, PrimitivePiece)
+    Character/   (CharacterAppearance, PlaceholderRigAnimator, RaceDefinition, AppearancePartDefinition, PassiveEffect, PrimitivePiece)
                   — CharacterProfile / WeaponType / StatCalculator อยู่ใน Core เพื่อให้ test นอก Unity ได้
     Classes/     (ClassDefinition (+ ComputeStats), BasicAttack, ClassAnimatorBinder)
     Skills/      (SkillDefinition, SkillEffect + effect types, SkillCaster, Cooldowns, StatusEffects,
                   SkillTreeDefinition, SkillNode, SkillAllocation, SkillTreeValidator)
     Creation/    (CharacterCreationController, RaceSelectView, ClassSelectView, CustomizeView, NameView, ConfirmView,
                   PreviewStage, OptionList, OptionCycler, StatBar)
-    Player/      (PlayerCharacterLoader, PlayerController, PlayerAnimator, GearSlotManager, BoneSockets)
+    Player/      (PlayerCharacterLoader, PlayerController, PlayerAnimator, PlayerAnimatorParams, GearSlotManager, BoneSockets)
     Gear/        (GearBase, Targeting, Projectile, GearDefinition, GearInstance)
     Loot/        (LootTable, LootRoller, PityCounter, CraftingRecipe, ForgeService)
     Essence/     (EssenceDefinition, EssenceClassVariant, EssenceMastery, EssenceDropRules,
@@ -58,7 +58,7 @@ Assets/_Project/
     Combat/      (IDamageable, DamageInfo, HealthComponent, DamageNumbers)
     Progression/ (Inventory, MergeSystem, LevelUpSystem, Currency, CharacterLevel)
     World/       (ZoneManager, Portal, LevelModifier)
-    UI/          (HUD, Joystick, SkillButtons, SkillTreeView, Minimap, Popups, Wardrobe, ForgeView,
+    UI/          (HUD, FloatingJoystick, SkillButtons, SkillTreeView, Minimap, Popups, Wardrobe, ForgeView,
                   EssenceRevealPopup, CodexView)
     Data/        (CharacterDatabase — registry ของ race/class/part ค้นด้วย id; SO รวมอื่น ๆ)
   Data/ (Races, Classes, Skills/<Class>, SkillTrees, AppearanceParts, Gear, Loot, Recipes, Essences, Enemies, Bosses/Affixes, Zones)
@@ -78,6 +78,8 @@ docs/            (GDD.md, CHANGELOG.md)
   - การสุ่มที่ต้องทำซ้ำได้ใช้ `SeededRandom` + `StableHash` เท่านั้น (ห้าม `System.Random`, `UnityEngine.Random`, `string.GetHashCode`)
 - หนึ่ง class ต่อหนึ่งไฟล์, namespace `RealmWardens.<Folder>`
 - ใช้ `[SerializeField] private` แทน public field
+- โค้ดที่ใช้ package (Input System, Cinemachine) ต้องครอบด้วย `#if RW_INPUT_SYSTEM` / `#if RW_CINEMACHINE`
+  (versionDefines ใน asmdef) เพื่อให้โปรเจกต์ใหม่ที่ยังไม่ติดตั้ง package คอมไพล์ได้และเมนู Setup ยังใช้ได้
 - ห้ามใช้ `GameObject.Find`, `FindObjectOfType` ใน runtime loop
 - ห้าม `Instantiate`/`Destroy` ระหว่างต่อสู้ → ใช้ `ObjectPool<T>`
 - ใช้ interface `IDamageable`, `ITargetable` แยก logic จาก MonoBehaviour
@@ -111,7 +113,7 @@ docs/            (GDD.md, CHANGELOG.md)
 - Save/Load profile; ถ้ายังไม่มี profile → Boot ไปหน้าสร้างตัวละคร, ถ้ามีแล้ว → เข้าเกมเลย
 - ✅ เสร็จเมื่อ: สร้างตัวละคร ปิดเกม เปิดใหม่แล้วหน้าตา เผ่า และคลาสยังอยู่ครบ
 
-### Phase 2 — Movement, Animation & Camera  _(อ้างอิง GDD 2, 3.3)_
+### Phase 2 — Movement, Animation & Camera  _(อ้างอิง GDD 2, 3.3)_  ✅ โค้ดเสร็จแล้ว (2026-12-06) — รอตรวจใน Unity Editor (Animator ยังไม่มี clip จริง)
 - Floating joystick + PlayerController (CharacterController)
 - Humanoid Animator: Idle/Run/Hit/Death + upper-body attack layer + Override Controller ต่อคลาส
 - Cinemachine follow camera มุม 55°
