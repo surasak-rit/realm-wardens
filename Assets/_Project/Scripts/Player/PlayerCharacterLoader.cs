@@ -35,9 +35,10 @@ namespace RealmWardens.Player
 
         private void Start()
         {
+            _database = CharacterDatabaseLocator.Resolve(_database, this);
             if (_database == null)
             {
-                Debug.LogError("[Player] CharacterDatabase is not assigned.", this);
+                if (_fallbackVisual != null) _fallbackVisual.SetActive(true);
                 return;
             }
 

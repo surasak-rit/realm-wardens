@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-07 — แก้: หน้าสร้างตัวละครกดปุ่มไม่ได้ (`CharacterDatabase is not assigned`)
+**แก้**
+- `CharacterDatabaseLocator` — ถ้าฉากไม่ได้ผูก `CharacterDatabase` ไว้ ใน Editor จะโหลดจาก `Assets/_Project/Data/CharacterDatabase.asset`
+  ให้เองพร้อม warning (build จริงไม่ fallback) ใช้ทั้ง `CharacterCreationController` และ `PlayerCharacterLoader`
+- หน้าสร้างตัวละครแสดงข้อความ error บนจอแทนการปิดตัวเงียบ ๆ (เดิมหน้าตาปกติแต่ปุ่มไม่ทำงาน)
+- `CharacterDatabase.DefaultAssetPath` เป็น path เดียวที่ builder และ runtime ใช้ร่วมกัน
+
+**เพิ่ม**
+- เมนู `Tools/RealmWardens/Diagnose Setup` — ตรวจ database (มีอยู่ / script reference เสีย / Validate), ฉากครบและอยู่ใน Build Settings,
+  component ที่ script หาย และการผูก `_database` ในฉาก CharacterCreation กับ Sandbox พร้อมบอกเมนูที่ใช้แก้
+- README: หัวข้อแก้ปัญหา และคำแนะนำเรื่องไฟล์ `.meta`
+
+**ตรวจแล้ว**
+- คอมไพล์ผ่าน (reference DLL + stub) ทั้งกรณีมีและไม่มี Input System / Cinemachine; `tools/CoreTests` 75 passed
+
+**ยังไม่ได้ตรวจ**
+- ยังไม่ทราบสาเหตุต้นทางที่แน่ชัดบนเครื่องผู้ใช้ — รอผลจาก Diagnose Setup
+
 ## 2026-12-06 — Phase 2: Movement, Animation & Camera
 **เพิ่ม**
 - Core `Movement/` (test ได้นอก Unity): `JoystickMath` (dead zone + rescale, origin ตามนิ้วเมื่อเกินขอบ, ตำแหน่ง knob),

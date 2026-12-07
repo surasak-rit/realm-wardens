@@ -14,6 +14,9 @@ namespace RealmWardens.Data
     [CreateAssetMenu(menuName = "RealmWardens/Character Database", fileName = "CharacterDatabase")]
     public sealed class CharacterDatabase : ScriptableObject, IAppearancePartSource
     {
+        /// <summary>Where the editor builders create the database.</summary>
+        public const string DefaultAssetPath = "Assets/_Project/Data/CharacterDatabase.asset";
+
         [SerializeField] private List<RaceDefinition> _races = new List<RaceDefinition>();
         [SerializeField] private List<ClassDefinition> _classes = new List<ClassDefinition>();
         [SerializeField] private List<AppearancePartDefinition> _parts = new List<AppearancePartDefinition>();

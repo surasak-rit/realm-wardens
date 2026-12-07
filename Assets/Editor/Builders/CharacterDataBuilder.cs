@@ -18,7 +18,7 @@ namespace RealmWardens.EditorTools
     public static class CharacterDataBuilder
     {
         public const string DataRoot = ProjectSetup.Root + "/Data";
-        public const string DatabasePath = DataRoot + "/CharacterDatabase.asset";
+        public const string DatabasePath = CharacterDatabase.DefaultAssetPath;
         public const string PlaceholderMaterialPath = ProjectSetup.Root + "/Art/Materials/M_CharacterPart.mat";
         private const string RacesFolder = DataRoot + "/Races";
         private const string PassivesFolder = DataRoot + "/Races/Passives";

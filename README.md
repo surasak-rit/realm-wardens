@@ -28,3 +28,11 @@ dotnet run
 ## ใส่ animation จริง (เมื่อมี Humanoid model + clip เช่นจาก Mixamo)
 1. ตั้ง Rig ของ FBX เป็น **Humanoid**, ทำ prefab ที่มี Animator แล้วใส่ใน `Rig Prefab` ของ `RaceDefinition`
 2. เปิด `Art/Animations/<Class>/AOC_<class>.overrideController` แล้วลาก clip ลงช่อง `Placeholder_Idle/Run/Hit/Death/Victory/Attack`
+
+## แก้ปัญหา
+- **เมนู `Tools → RealmWardens → Diagnose Setup`** ตรวจ database, ฉาก, Build Settings และการผูก reference แล้วบอกวิธีแก้ใน Console
+- `CharacterDatabase is not assigned` / กดปุ่มหน้าสร้างตัวละครไม่ได้ → `Data → Build Character Data` แล้ว `Setup → 3. Build Scenes`
+  (ถ้า Diagnose บอกว่า script reference เสีย ใช้ `Data → Reset Character Data to Defaults` แทน Build)
+- สาเหตุที่พบบ่อย: repo นี้ยังไม่มีไฟล์ `.meta` ถ้าคัดลอกโฟลเดอร์ `Scripts` ใหม่ทับ (หรือลบแล้ววางใหม่) Unity จะสร้าง GUID ใหม่
+  ทำให้ asset/ฉากที่สร้างไว้ก่อนหน้าหา script ไม่เจอ — แนะนำให้เปิดโฟลเดอร์ที่ clone repo นี้เป็นโปรเจกต์ Unity โดยตรง
+  แล้ว commit ไฟล์ `.meta` ที่ Unity สร้างขึ้น

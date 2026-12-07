@@ -52,9 +52,12 @@ namespace RealmWardens.Creation
 
         private void Awake()
         {
+            _database = CharacterDatabaseLocator.Resolve(_database, this);
             if (_database == null)
             {
-                Debug.LogError("[Creation] CharacterDatabase is not assigned.", this);
+                // Show it on screen too: otherwise the page looks fine but no button works.
+                if (_stepTitle != null) _stepTitle.text = "Setup error: CharacterDatabase missing\n<size=50%>Tools → RealmWardens → Diagnose Setup</size>";
+                if (_nextButton != null) _nextButton.interactable = false;
                 enabled = false;
                 return;
             }
