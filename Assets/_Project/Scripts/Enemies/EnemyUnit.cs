@@ -145,7 +145,12 @@ namespace RealmWardens.Enemies
 
         private void OnAttacked(AttackShot shot, ITargetable target)
         {
-            if (!shot.StartsAttack) return;
+            if (!shot.StartsAttack)
+            {
+                // Burst shots: the placeholder rig recoils per shot; a Humanoid Animator keeps its attack clip.
+                if (_animator == null && _placeholder != null && _class != null) _placeholder.PlayFollowUpShot(_class.WeaponType);
+                return;
+            }
             if (_animator != null)
             {
                 _animator.SetFloat(PlayerAnimatorParams.AttackSpeedId, Mathf.Max(0.5f, _stats.AttackSpeed));
@@ -154,7 +159,7 @@ namespace RealmWardens.Enemies
             else if (_placeholder != null && _class != null)
             {
                 _placeholder.AttackSpeed = Mathf.Max(0.5f, _stats.AttackSpeed);
-                _placeholder.PlayAttack(_class.WeaponType);
+                _placeholder.PlayAttack(_class.WeaponType, shot.ComboIndex);
             }
         }
 

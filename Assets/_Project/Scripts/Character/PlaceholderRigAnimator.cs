@@ -8,8 +8,10 @@ namespace RealmWardens.Character
     /// Run cycle: legs swing and lift (stepping), arms swing opposite and splay out (readable from the
     /// high 55° camera), body bounces with a small squash on each footfall, leans forward with speed and
     /// into turns, torso twists with the stride. Idle: breathing, arm sway, head drift.
-    /// Movement eases in/out instead of snapping. Also plays sample attacks per weapon, hit, death,
-    /// victory and hop. Does nothing when the character uses a real Humanoid rig (its Animator plays clips).
+    /// Movement eases in/out instead of snapping. Attacks move the whole body (<see cref="PlaceholderAttackMoves"/>):
+    /// wind-up → snap strike → hold → recovery with body twist, lunge, lean, squash and a leg stance; sword
+    /// forehand/backhand, jab-jab-uppercut, mace hop-slam, whip sweep, bow draw/release, gun recoil, staff thrust.
+    /// Ranged weapons hold an aim pose while fighting. Also plays hit, death, victory and hop. Does nothing when the character uses a real Humanoid rig (its Animator plays clips).
     /// No allocation per frame.
     /// </summary>
     [RequireComponent(typeof(CharacterAppearance))]
@@ -46,8 +48,23 @@ namespace RealmWardens.Character
         [SerializeField] private float _idleBob = 0.02f;
         [SerializeField] private float _idleArmSway = 4f;
 
-        [Header("One-shots")]
+        [Header("Attacks")]
+        [Tooltip("Seconds per attack motion at attack speed 1 (faster attackers play it faster).")]
         [SerializeField] private float _attackDuration = 0.5f;
+        [Tooltip("Ranged weapons keep their aim pose this long after the last shot.")]
+        [SerializeField] private float _readyHoldTime = 1.6f;
+        [Tooltip("Blend speed in/out of the aim pose (1/s).")]
+        [SerializeField] private float _readyBlendSpeed = 7f;
+        [Tooltip("Gun recoil per burst shot: arm climb in degrees.")]
+        [SerializeField] private float _recoilDegrees = 16f;
+        [Tooltip("How fast the recoil settles (1/s).")]
+        [SerializeField] private float _recoilRecovery = 16f;
+        [Tooltip("A new swing within this many seconds continues the chain (sword forehand → backhand).")]
+        [SerializeField] private float _chainResetTime = 1.5f;
+        [Tooltip("How much of the attack body twist / lunge remains while running (0..1).")]
+        [SerializeField, Range(0f, 1f)] private float _attackBodyWhileRunning = 0.45f;
+
+        [Header("One-shots")]
         [SerializeField] private float _hitDuration = 0.25f;
         [SerializeField] private float _deathDuration = 0.45f;
         [SerializeField] private float _hopHeight = 0.25f;
@@ -55,8 +72,6 @@ namespace RealmWardens.Character
         [SerializeField] private float _victoryDuration = 1.2f;
 
         private const float TwoPi = Mathf.PI * 2f;
-
-        private enum Attack { None, Swing, Smash, Punch, Aim, Lash }
 
         private CharacterAppearance _appearance;
 
@@ -75,8 +90,20 @@ namespace RealmWardens.Character
         private float _stridePhase;
         private float _time;
 
-        private Attack _attack;
+        private bool _attacking;
+        private AttackMove _attackMove;
+        private AttackTimeline _timeline;
+        private RigPose _windUp, _strike, _mid;
+        private bool _hasMid;
         private float _attackTime;
+        private int _chain;
+        private float _lastAttackAt = -100f;
+        private WeaponType _readyWeapon;
+        private RigPose _ready;
+        private bool _hasReady;
+        private float _engagedUntil = -1f;
+        private float _readyWeight;
+        private float _kick;
         private float _hitTime = -1f;
         private float _hopTime = -1f;
         private float _victoryTime = -1f;
@@ -86,7 +113,7 @@ namespace RealmWardens.Character
         /// <summary>Attack-speed multiplier for the sample attack (1 = normal).</summary>
         public float AttackSpeed { get; set; } = 1f;
 
-        public bool IsAttacking => _attack != Attack.None;
+        public bool IsAttacking => _attacking;
 
         private void Awake()
         {
@@ -114,21 +141,70 @@ namespace RealmWardens.Character
             if (dead == _dead) return;
             _dead = dead;
             _deathTime = dead ? 0f : -1f;
-            if (dead) _attack = Attack.None;
+            if (dead)
+            {
+                _attacking = false;
+                _engagedUntil = -1f;
+                _kick = 0f;
+            }
         }
 
-        public void PlayAttack(WeaponType weapon)
+        /// <summary>Plays the weapon's attack (preview / no combo info: fists and sword chain by themselves).</summary>
+        public void PlayAttack(WeaponType weapon) => PlayAttack(weapon, -1);
+
+        /// <summary>
+        /// Plays the weapon's attack. <paramref name="comboIndex"/> = position in the class combo
+        /// (fists: jab, jab, uppercut), or -1 when unknown.
+        /// </summary>
+        public void PlayAttack(WeaponType weapon, int comboIndex)
         {
             if (_dead) return;
-            switch (weapon)
-            {
-                case WeaponType.Fists: _attack = Attack.Punch; break;
-                case WeaponType.Sword: _attack = Attack.Swing; break;
-                case WeaponType.Mace: _attack = Attack.Smash; break;
-                case WeaponType.Whip: _attack = Attack.Lash; break;
-                default: _attack = Attack.Aim; break; // Staff, Bow, Gun
-            }
+            _chain = _time - _lastAttackAt <= _chainResetTime ? _chain + 1 : 0;
+            _lastAttackAt = _time;
+            _attackMove = AttackMoveRules.For(weapon, comboIndex, _chain);
+            _timeline = PlaceholderAttackMoves.Describe(_attackMove, out _windUp, out _strike, out _mid, out _hasMid);
+            _attacking = true;
             _attackTime = 0f;
+            Engage(weapon);
+        }
+
+        /// <summary>
+        /// Another shot of the same attack (burst). Guns kick with recoil; other weapons replay the release.
+        /// </summary>
+        public void PlayFollowUpShot(WeaponType weapon)
+        {
+            if (_dead) return;
+            if (weapon == WeaponType.Gun)
+            {
+                _lastAttackAt = _time;
+                Engage(weapon);
+                _kick = 1f; // the aim pose holds; each shot kicks
+            }
+            else if (_attacking)
+            {
+                _lastAttackAt = _time;
+                Engage(weapon);
+                _attackTime = 0f; // replay the release / thrust
+            }
+            else
+            {
+                PlayAttack(weapon, -1);
+            }
+        }
+
+        private void Engage(WeaponType weapon)
+        {
+            if (!AttackMoveRules.HoldsReadyPose(weapon))
+            {
+                _hasReady = false;
+                return;
+            }
+            if (!_hasReady || _readyWeapon != weapon)
+            {
+                _readyWeapon = weapon;
+                _hasReady = PlaceholderAttackMoves.ReadyPose(weapon, out _ready);
+            }
+            _engagedUntil = _time + _readyHoldTime;
         }
 
         private void Update()
@@ -162,6 +238,16 @@ namespace RealmWardens.Character
 
             ApplyOneShots(dt, ref y, ref pitch, ref squash);
 
+            // ── Attack (whole body) ──
+            EvaluateAttack(dt, out var pose, out float attackWeight, out float readyWeight);
+            float bodyWeight = Mathf.Lerp(_attackBodyWhileRunning, 1f, idle);
+            float yaw = pose.Yaw * bodyWeight;
+            float lunge = pose.Lunge * bodyWeight;
+            pitch += pose.Pitch * bodyWeight;
+            roll += pose.Roll * bodyWeight;
+            y += pose.Lift;
+            squash += pose.Squash;
+
             if (_dead)
             {
                 _deathTime += dt;
@@ -170,10 +256,12 @@ namespace RealmWardens.Character
                 roll = 0f;
                 y = 0f;
                 squash = 0f;
+                yaw = 0f;
+                lunge = 0f;
             }
 
-            root.localPosition = new Vector3(0f, y, 0f);
-            root.localRotation = Quaternion.Euler(pitch, 0f, roll);
+            root.localPosition = new Vector3(0f, y, lunge);
+            root.localRotation = Quaternion.Euler(pitch, yaw, roll);
             float stretch = 1f + squash * 0.5f;
             root.localScale = new Vector3(_rootScale.x * stretch, _rootScale.y * (1f - squash), _rootScale.z * stretch);
 
@@ -181,32 +269,34 @@ namespace RealmWardens.Character
             {
                 float breathe = 1f + breath * _breathScale * idle;
                 _torso.localScale = new Vector3(_torsoScale.x, _torsoScale.y * breathe, _torsoScale.z);
-                _torso.localRotation = _torsoRot * Quaternion.Euler(0f, stride * _torsoTwistDegrees * move, 0f);
+                _torso.localRotation = _torsoRot * Quaternion.Euler(0f, stride * _torsoTwistDegrees * move + pose.TorsoYaw * bodyWeight, 0f);
             }
             if (_head != null)
             {
                 // Head stays steadier than the body (counter-bob) and drifts a little when idle.
                 float nod = -pitch * 0.25f + Mathf.Sin(_time * 0.7f) * 3f * idle;
                 float tilt = Mathf.Sin(_time * 0.45f) * 4f * idle - roll * 0.3f;
-                _head.localRotation = _headRot * Quaternion.Euler(_dead ? 0f : nod, 0f, _dead ? 0f : tilt);
+                float look = -yaw * 0.8f; // keep the eyes on the target while the body twists (side-on archer)
+                _head.localRotation = _headRot * Quaternion.Euler(_dead ? 0f : nod, _dead ? 0f : look, _dead ? 0f : tilt);
             }
 
             // ── Legs: swing + lift the foot that is moving forward ──
             float legAngle = _dead ? 0f : stride * _legSwingDegrees * move;
+            float stance = _dead ? 0f : idle; // the attack stance fades out while running
             float liftR = Mathf.Max(0f, -strideVel) * _stepLift * move;
             float liftL = Mathf.Max(0f, strideVel) * _stepLift * move;
             if (_legR != null)
             {
-                _legR.localRotation = Quaternion.Euler(legAngle, 0f, 0f);
+                _legR.localRotation = Quaternion.Euler(legAngle + pose.LegR * stance, 0f, 0f);
                 _legR.localPosition = _legRPos + new Vector3(0f, liftR, 0f);
             }
             if (_legL != null)
             {
-                _legL.localRotation = Quaternion.Euler(-legAngle, 0f, 0f);
+                _legL.localRotation = Quaternion.Euler(-legAngle + pose.LegL * stance, 0f, 0f);
                 _legL.localPosition = _legLPos + new Vector3(0f, liftL, 0f);
             }
 
-            // ── Arms: opposite to the legs, opened outward; attack / victory override ──
+            // ── Arms: opposite to the legs, opened outward; aim pose / attack / victory override ──
             float armAngle = -stride * _armSwingDegrees * move;
             float splay = _armSplayDegrees * move + (_idleArmSway + breath * _idleArmSway * 0.5f) * idle;
             float bend = -12f * move; // carry the arms slightly forward while running
@@ -217,9 +307,23 @@ namespace RealmWardens.Character
                 right = Quaternion.Euler(-160f, 0f, 15f);
                 left = Quaternion.Euler(-160f, 0f, -15f);
             }
-            else if (_attack != Attack.None)
+            else if (!_dead)
             {
-                EvaluateAttack(dt, ref right, ref left);
+                if (readyWeight > 0f)
+                {
+                    right = Quaternion.Slerp(right, Quaternion.Euler(_ready.ArmR), readyWeight);
+                    left = Quaternion.Slerp(left, Quaternion.Euler(_ready.ArmL), readyWeight);
+                }
+                if (attackWeight > 0f)
+                {
+                    right = Quaternion.Slerp(right, Quaternion.Euler(pose.ArmR), attackWeight);
+                    left = Quaternion.Slerp(left, Quaternion.Euler(pose.ArmL), attackWeight);
+                }
+                if (_kick > 0.001f) // recoil: the gun climbs, the support hand follows
+                {
+                    right *= Quaternion.Euler(-_recoilDegrees * _kick, 0f, 0f);
+                    left *= Quaternion.Euler(-_recoilDegrees * 0.6f * _kick, 0f, 0f);
+                }
             }
             if (_armR != null) _armR.localRotation = right;
             if (_armL != null) _armL.localRotation = left;
@@ -302,45 +406,54 @@ namespace RealmWardens.Character
             return t != null && t != root ? t : null;
         }
 
-        private void EvaluateAttack(float dt, ref Quaternion right, ref Quaternion left)
+        /// <summary>
+        /// Body offsets of the aim pose + current attack, the arm override weight of the attack, and of the aim pose.
+        /// The attack pose is wind-up → strike (snap) → optional mid-recovery pose, faded in/out by its envelope.
+        /// </summary>
+        private void EvaluateAttack(float dt, out RigPose pose, out float attackWeight, out float readyWeight)
         {
-            _attackTime += dt * Mathf.Max(0.1f, AttackSpeed);
-            float t = Mathf.Clamp01(_attackTime / _attackDuration);
-            switch (_attack)
-            {
-                case Attack.Swing: // raise then cut down-forward
-                    right = Quaternion.Euler(Curve(t, -150f, 20f), 0f, Curve(t, -20f, 10f));
-                    break;
-                case Attack.Smash: // two-handed overhead slam
-                    right = Quaternion.Euler(Curve(t, -170f, 0f), 0f, 0f);
-                    left = right;
-                    break;
-                case Attack.Punch: // right-left-right jabs
-                    float phase = t * 3f;
-                    int jab = Mathf.Min(2, (int)phase);
-                    var jabRot = Quaternion.Euler(Mathf.Sin((phase - jab) * Mathf.PI) * -90f, 0f, 0f);
-                    if (jab == 1) left = jabRot;
-                    else right = jabRot;
-                    break;
-                case Attack.Lash: // sideways sweep
-                    right = Quaternion.Euler(-80f, Curve(t, -70f, 80f), 0f);
-                    break;
-                case Attack.Aim: // raise forward, hold, small recoil
-                    float raise = Mathf.Sin(Mathf.Min(1f, t * 2.5f) * Mathf.PI * 0.5f);
-                    float recoil = t > 0.6f && t < 0.75f ? 12f : 0f;
-                    right = Quaternion.Euler(-90f * raise + recoil, 0f, 0f);
-                    left = Quaternion.Euler(-70f * raise, 0f, 0f);
-                    break;
-            }
-            if (t >= 1f) _attack = Attack.None;
-        }
+            // Aim pose: held while engaged (ranged), blends out a while after the last shot.
+            float readyTarget = !_dead && _hasReady && _time < _engagedUntil ? 1f : 0f;
+            _readyWeight = Mathf.MoveTowards(_readyWeight, readyTarget, _readyBlendSpeed * dt);
+            readyWeight = _hasReady ? Mathf.SmoothStep(0f, 1f, _readyWeight) : 0f;
+            var basePose = _hasReady ? RigPose.Lerp(default, _ready, readyWeight) : default;
 
-        /// <summary>0 → wind-up (first 40%) → strike → back to 0.</summary>
-        private static float Curve(float t, float windUp, float strike)
-        {
-            if (t < 0.4f) return Mathf.Lerp(0f, windUp, t / 0.4f);
-            if (t < 0.7f) return Mathf.Lerp(windUp, strike, (t - 0.4f) / 0.3f);
-            return Mathf.Lerp(strike, 0f, (t - 0.7f) / 0.3f);
+            _kick = _kick > 0.001f ? _kick * Mathf.Exp(-_recoilRecovery * dt) : 0f;
+
+            attackWeight = 0f;
+            pose = basePose;
+            if (_attacking)
+            {
+                _attackTime += dt * Mathf.Max(0.1f, AttackSpeed);
+                float t = _attackTime / Mathf.Max(0.05f, _attackDuration);
+                if (t >= 1f)
+                {
+                    _attacking = false;
+                }
+                else
+                {
+                    var motion = RigPose.Lerp(_windUp, _strike, _timeline.Strike(t));
+                    attackWeight = _timeline.Envelope(t);
+                    pose = RigPose.Lerp(basePose, motion, attackWeight);
+                    // Arms are absolute targets: the caller slerps them over the aim / run arms by attackWeight.
+                    pose.ArmR = motion.ArmR;
+                    pose.ArmL = motion.ArmL;
+                    if (_hasMid)
+                    {
+                        // Applied on top of the fade so the reach (e.g. nocking the next arrow) reads fully.
+                        float bump = _timeline.RecoveryBump(t);
+                        pose = RigPose.Lerp(pose, _mid, bump);
+                        attackWeight = Mathf.Max(attackWeight, bump);
+                    }
+                }
+            }
+
+            if (_kick > 0.001f)
+            {
+                pose.Pitch -= 5f * _kick;
+                pose.Lunge -= 0.05f * _kick;
+                pose.Squash += 0.03f * _kick;
+            }
         }
     }
 }

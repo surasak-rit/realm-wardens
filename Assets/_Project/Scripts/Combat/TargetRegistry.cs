@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RealmWardens.Core.Combat;
 using UnityEngine;
@@ -37,7 +38,14 @@ namespace RealmWardens.Combat
         /// Best hostile target within <paramref name="range"/> (measured to its edge): units first, then
         /// buildings, then obstacles; nearest within a category (GDD 3.2 auto-attack). Null if none.
         /// </summary>
-        public static ITargetable FindBest(Team attacker, Vector3 from, float range)
+        public static ITargetable FindBest(Team attacker, Vector3 from, float range) => FindBest(attacker, from, range, null);
+
+        /// <summary>
+        /// As above, but skips targets <paramref name="accept"/> rejects (line of sight for ranged attacks).
+        /// The filter only runs for a target that would beat the current best, so costly checks stay few.
+        /// Pass a cached delegate: no allocation.
+        /// </summary>
+        public static ITargetable FindBest(Team attacker, Vector3 from, float range, Func<ITargetable, bool> accept)
         {
             ITargetable best = null;
             var bestCat = TargetCategory.Obstacle;
@@ -53,6 +61,7 @@ namespace RealmWardens.Combat
                 if (distSq > reach * reach) continue;
                 if (best == null || TargetMath.IsBetter(t.Category, distSq, bestCat, bestDistSq))
                 {
+                    if (accept != null && !accept(t)) continue;
                     best = t;
                     bestCat = t.Category;
                     bestDistSq = distSq;

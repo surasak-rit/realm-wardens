@@ -34,7 +34,8 @@ namespace RealmWardens.Player
             ClassAnimatorBinder.Apply(_animator, cls, _baseController);
         }
 
-        public void PlayAttack(float attackSpeed = 1f)
+        /// <param name="comboIndex">Position in the class combo (placeholder fists: jab, jab, uppercut); -1 = unknown.</param>
+        public void PlayAttack(float attackSpeed = 1f, int comboIndex = -1)
         {
             if (_dead) return;
             if (_animator != null)
@@ -45,8 +46,18 @@ namespace RealmWardens.Player
             else if (_placeholder != null && _class != null)
             {
                 _placeholder.AttackSpeed = attackSpeed;
-                _placeholder.PlayAttack(_class.WeaponType);
+                _placeholder.PlayAttack(_class.WeaponType, comboIndex);
             }
+        }
+
+        /// <summary>
+        /// A later shot of the same attack (burst). The placeholder rig recoils / re-releases; the Humanoid
+        /// Animator keeps playing the attack clip it started (no re-trigger, so the clip is not cut).
+        /// </summary>
+        public void PlayFollowUpShot()
+        {
+            if (_dead || _animator != null) return;
+            if (_placeholder != null && _class != null) _placeholder.PlayFollowUpShot(_class.WeaponType);
         }
 
         public void PlayHit()

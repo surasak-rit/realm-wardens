@@ -9,7 +9,8 @@ namespace RealmWardens.Classes
     /// <summary>
     /// Automatic basic attack (GDD 3.2): while a hostile is in range, casts the class's basic-attack skill on the
     /// rhythm of its <see cref="AttackPattern"/> (combo / burst) at the owner's AttackSpeed. Used by the player,
-    /// enemy units and fortresses. Melee attackers turn to face their target. No allocation per frame.
+    /// enemy units and fortresses. Melee attackers turn to face their target. Ranged skills only pick targets in
+    /// line of sight (<see cref="LineOfSight"/>). No allocation per frame.
     /// </summary>
     public sealed class BasicAttack : MonoBehaviour
     {
@@ -21,6 +22,9 @@ namespace RealmWardens.Classes
         private ICombatant _owner;
         private AttackCycle _cycle;
         private bool _paused;
+        private bool _needsSight;
+        private Func<ITargetable, bool> _sightFilter;
+        private Vector3 _sightFrom;
 
         /// <summary>(shot, target) after each shot is cast. StartsAttack = play the attack animation.</summary>
         public event Action<AttackShot, ITargetable> Attacked;
@@ -38,6 +42,8 @@ namespace RealmWardens.Classes
             _pattern = pattern;
             _faceTarget = faceTarget;
             _cycle = new AttackCycle(pattern);
+            _needsSight = skill != null && skill.NeedsLineOfSight;
+            _sightFilter ??= HasLineOfSight;
             if (skill == null) Debug.LogWarning($"[BasicAttack] '{name}' has no basic attack skill.", this);
         }
 
@@ -54,6 +60,9 @@ namespace RealmWardens.Classes
 
         private void OnEnable() => _cycle?.Reset();
 
+        private bool HasLineOfSight(ITargetable target) =>
+            LineOfSight.IsClear(_sightFrom, target, _owner.Health, _owner.Team);
+
         private void Update()
         {
             if (_cycle == null || _owner == null || _skill == null) return;
@@ -69,7 +78,18 @@ namespace RealmWardens.Classes
 
             var stats = _owner.Stats;
             var self = _owner.Transform;
-            CurrentTarget = TargetRegistry.FindBest(_owner.Team, self.position, _skill.RangeFor(stats.AttackRange));
+            float range = _skill.RangeFor(stats.AttackRange);
+            if (_needsSight)
+            {
+                // Ranged: only targets the shot can reach. A palisade / wall in the way hides what is behind it,
+                // so a breakable obstacle in the way becomes the target instead.
+                _sightFrom = _owner.MuzzlePosition;
+                CurrentTarget = TargetRegistry.FindBest(_owner.Team, self.position, range, _sightFilter);
+            }
+            else
+            {
+                CurrentTarget = TargetRegistry.FindBest(_owner.Team, self.position, range);
+            }
             if (!_cycle.Tick(dt, stats.AttackSpeed, CurrentTarget != null, out var shot)) return;
 
             var target = CurrentTarget;

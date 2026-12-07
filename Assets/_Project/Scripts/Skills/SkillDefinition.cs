@@ -29,6 +29,20 @@ namespace RealmWardens.Skills
         public float Cooldown => _cooldown;
         public SkillEffect[] Effects => _effects;
 
+        /// <summary>
+        /// True for ranged skills (they fire a <see cref="ProjectileEffect"/>): they need a clear line of sight
+        /// to their target and cannot shoot through walls / buildings. Melee skills do not.
+        /// </summary>
+        public bool NeedsLineOfSight
+        {
+            get
+            {
+                for (int i = 0; i < _effects.Length; i++)
+                    if (_effects[i] is ProjectileEffect) return true;
+                return false;
+            }
+        }
+
         /// <summary>Range for a caster with the given AttackRange stat.</summary>
         public float RangeFor(float attackRange) => _range > 0f ? _range : attackRange;
 

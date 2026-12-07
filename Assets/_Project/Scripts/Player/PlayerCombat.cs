@@ -129,8 +129,12 @@ namespace RealmWardens.Player
 
         private void OnAttacked(AttackShot shot, ITargetable target)
         {
-            if (!shot.StartsAttack) return;
-            if (_animator != null) _animator.PlayAttack(Mathf.Max(0.5f, _stats.AttackSpeed));
+            if (!shot.StartsAttack)
+            {
+                if (_animator != null) _animator.PlayFollowUpShot(); // burst shots: recoil per shot
+                return;
+            }
+            if (_animator != null) _animator.PlayAttack(Mathf.Max(0.5f, _stats.AttackSpeed), shot.ComboIndex);
             if (_class != null && _class.IsMelee && _tuning != null) _meleeSlowUntil = Time.time + _tuning.MeleeAttackSlowTime;
         }
 

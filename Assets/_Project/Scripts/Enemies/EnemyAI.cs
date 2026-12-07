@@ -1,3 +1,4 @@
+using RealmWardens.Classes;
 using RealmWardens.Combat;
 using RealmWardens.Core.Combat;
 using UnityEngine;
@@ -6,7 +7,8 @@ using UnityEngine.AI;
 namespace RealmWardens.Enemies
 {
     /// <summary>
-    /// Walks towards the nearest player inside aggro range and stops at attack range (GDD 3.6). Uses the
+    /// Walks towards the nearest player inside aggro range and stops at attack range (GDD 3.6) once its
+    /// <see cref="BasicAttack"/> has a target (ranged units keep moving while a wall blocks their shot). Uses the
     /// NavMeshAgent when the scene has a NavMesh (baked at runtime by <see cref="NavMeshRuntimeBaker"/>);
     /// otherwise moves straight at the target. Turns itself (agent rotation is off). No allocation per frame.
     /// </summary>
@@ -20,6 +22,7 @@ namespace RealmWardens.Enemies
         [SerializeField, Min(0.05f)] private float _repathInterval = 0.25f;
 
         private HealthComponent _health;
+        private BasicAttack _attack;
         private NavMeshAgent _agent;
         private float _moveSpeed = 3f;
         private float _attackRange = 1.5f;
@@ -36,6 +39,7 @@ namespace RealmWardens.Enemies
         private void Awake()
         {
             _health = GetComponent<HealthComponent>();
+            _attack = GetComponent<BasicAttack>();
             _agent = GetComponent<NavMeshAgent>();
             if (_agent != null)
             {
@@ -96,7 +100,10 @@ namespace RealmWardens.Enemies
             float dist = to.magnitude;
             float stopAt = _attackRange * _stopFraction + Target.Radius;
 
-            if (dist <= stopAt)
+            // In range but the attack has nothing to shoot at (a wall / building blocks a ranged attack's line of
+            // sight): keep following the path, which leads around the obstacle, until the shot is clear.
+            bool canAttack = _attack == null || !_attack.enabled || _attack.CurrentTarget != null;
+            if (dist <= stopAt && canAttack)
             {
                 StopMoving();
                 Face(to);

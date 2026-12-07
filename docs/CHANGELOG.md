@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-07 — อาวุธระยะไกลยิงทะลุสิ่งกีดขวางไม่ได้ + ท่าโจมตีใหม่ทั้งตัว
+**ยิงทะลุไม่ได้ (ทั้งผู้เล่นและศัตรู)**
+- `Core/Combat/LineOfSightRules` + `SightHit` (pure): ตัดสินว่า collider ที่ขวางทางยิง บัง / ไม่บัง / โดนแทน
+  - ไม่มี HP (กำแพง ต้นไม้ พื้น) → บังเสมอ; ตัวคนยิง, เป้าเอง, ของที่ตาย/พังแล้ว, ทหาร (Unit) → มองทะลุ
+  - อาคาร/สิ่งกีดขวางที่เป็นศัตรู → กระสุนโดนชิ้นนั้นแทน; ที่ไม่ใช่ศัตรู (เช่น รั้วไม้ สำหรับศัตรู) → บัง
+- `Combat/LineOfSight`: `Physics.RaycastNonAlloc` บัฟเฟอร์เดียว, `QueryTriggerInteraction.Ignore`, ไม่ alloc
+- `SkillDefinition.NeedsLineOfSight` (สกิลที่มี `ProjectileEffect`) → `BasicAttack` เลือกเฉพาะเป้าที่มองเห็นจาก `MuzzlePosition`
+  (`TargetRegistry.FindBest` overload รับตัวกรอง — เรียกตัวกรองเฉพาะเป้าที่จะชนะ จึง raycast น้อย)
+  ถ้ารั้วไม้บังศัตรูอยู่ รั้วจะกลายเป็นเป้าแทน; ประชิดไม่เปลี่ยน
+- `Projectile`: raycast ช่วงที่บินในแต่ละเฟรม ชนกำแพง → หยุด (ลูกระเบิด `ExplodeAtEnd` ระเบิดตรงจุดชน), ชนอาคาร/รั้วศัตรู → โดนชิ้นนั้น
+- `EnemyAI`: อยู่ในระยะแต่ `BasicAttack` ยังไม่มีเป้า (ถูกบัง) → เดินตาม NavMesh ต่อจนอ้อมไปเห็น
+
+**ท่าโจมตี (placeholder rig) — ขยับทั้งตัว**
+- `Core/Character/AttackTimeline` (pure): ง้าง → ฟาด (snap, ease-out) → ค้าง → คืนท่า; จุดปะทะอยู่ต้น timeline เพราะดาเมจเกิดตอน cast
+- `Core/Character/AttackMove` + `AttackMoveRules` (pure): ดาบสลับหน้ามือ/หลังมือ, หมัด จิ้มขวา-จิ้มซ้าย-อัปเปอร์คัต (ตาม `AttackShot.ComboIndex`),
+  กระบองกระโดดทุบ, แส้กวาดกว้าง, ธนู/ปืน/คทา ค้างท่าเล็งระหว่างสู้
+- `Character/RigPose` + `PlaceholderAttackMoves`: keyframe ทั้งตัว (บิดลำตัว, พุ่งตัว, เอน, squash, ท่ายืนขา, หันหัวมองเป้า)
+  - ธนู: ยืนตะแคง ปล่อยสายแล้วเอื้อมมือไปขึ้นลูกใหม่; ปืน: ดีดทุกนัดในชุด; คทา: ยกขึ้นแล้วแทงไปข้างหน้า
+- `PlaceholderRigAnimator`: `PlayAttack(weapon, comboIndex)`, `PlayFollowUpShot(weapon)` (API เดิม `PlayAttack(weapon)` ยังใช้ได้),
+  ค่าปรับได้ใน Inspector: `_readyHoldTime`, `_recoilDegrees`, `_chainResetTime`, `_attackBodyWhileRunning` ฯลฯ
+- `PlayerAnimator.PlayAttack(speed, comboIndex)` + `PlayFollowUpShot()`; `PlayerCombat` / `EnemyUnit` ไม่ทิ้งนัดที่ `!StartsAttack` แล้ว
+  (Humanoid Animator ไม่ re-trigger นัดต่อเนื่อง เพื่อไม่ตัดคลิป)
+
+**Test**: `LineOfSightRulesTests`, `AttackMotionTests` — CoreTests 111 ผ่าน
+
+**ตรวจแล้ว**
+- คอมไพล์ runtime scripts ทั้งหมดด้วย UnityEngine reference DLL (2021.3) ผ่าน ไม่มี error; ชุด warning เหมือนก่อนแก้ทุกบรรทัด
+  (มีแต่ CS0649 ของ `[SerializeField]` ที่ Unity ไม่แสดง) — ยังไม่ได้เปิดใน Unity Editor จริง
+
 ## 2026-12-07 — แก้ฉากที่สร้างแล้วอ้าง asset หาย (`_database` / `_tuning` เป็นค่าว่าง)
 **สาเหตุ**
 - ตัวสร้างฉากโหลด asset ก่อนเรียก `EditorSceneManager.NewScene(..., Single)` ซึ่งจะ unload asset ที่ไม่มีใครใช้

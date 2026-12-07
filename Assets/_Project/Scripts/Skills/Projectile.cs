@@ -7,13 +7,17 @@ namespace RealmWardens.Skills
 {
     /// <summary>
     /// Pooled projectile. Homing projectiles chase their target's aim point; straight ones hit the first hostile
-    /// they pass (checked against <see cref="TargetRegistry"/>, no physics). Returns to the pool on impact.
+    /// unit they pass (checked against <see cref="TargetRegistry"/>). Each frame the flight segment is ray-cast
+    /// (<see cref="LineOfSight"/>) so shots never pass through walls, trees or buildings: a hostile building /
+    /// obstacle in the way takes the hit, anything else stops the shot (blasts still explode there).
+    /// Returns to the pool on impact. No allocation per frame.
     /// </summary>
     public sealed class Projectile : MonoBehaviour
     {
         private ProjectileEffect _effect;
         private SkillContext _ctx;
         private ITargetable _target;
+        private HealthComponent _shooter;
         private Vector3 _direction;
         private float _travelled;
         private float _maxDistance;
@@ -25,6 +29,7 @@ namespace RealmWardens.Skills
             _effect = effect;
             _ctx = ctx;
             _target = target;
+            _shooter = ctx.CasterAlive ? ctx.Caster.Health : null;
             _direction = direction;
             _travelled = 0f;
             _maxDistance = maxDistance;
@@ -36,6 +41,7 @@ namespace RealmWardens.Skills
             if (!_flying) return;
             float step = _effect.Speed * Time.deltaTime;
             var pos = transform.position;
+            bool reachesTarget = false;
 
             if (_target != null && _target.IsAlive)
             {
@@ -43,33 +49,49 @@ namespace RealmWardens.Skills
                 float dist = to.magnitude;
                 if (dist <= step + _effect.HitRadius)
                 {
-                    Impact(_target, _target.AimPoint);
-                    return;
+                    reachesTarget = true;
+                    step = dist;
                 }
-                _direction = to / dist;
+                if (dist > 1e-4f) _direction = to / dist;
             }
             else
             {
                 _target = null; // target died mid-flight: keep flying straight
             }
 
-            pos += _direction * step;
+            var next = pos + _direction * step;
+
+            // Walls, trees and buildings stop the shot before it can reach anything behind them.
+            if (step > 0f && LineOfSight.FindFirst(pos, next, _shooter, null, _ctx.Team, out var blockPoint, out var blocker, out var kind))
+            {
+                if (kind == SightHit.Impact) Impact(blocker, blockPoint);
+                else if (_effect.ExplodeAtEnd) Impact(null, blockPoint);
+                else Finish();
+                return;
+            }
+
+            if (reachesTarget)
+            {
+                Impact(_target, _target.AimPoint);
+                return;
+            }
+
             _travelled += step;
-            transform.SetPositionAndRotation(pos, Quaternion.LookRotation(_direction));
+            transform.SetPositionAndRotation(next, Quaternion.LookRotation(_direction));
 
             if (_target == null)
             {
-                var hit = FindHit(pos);
+                var hit = FindHit(next);
                 if (hit != null)
                 {
-                    Impact(hit, pos);
+                    Impact(hit, next);
                     return;
                 }
             }
 
             if (_travelled >= _maxDistance)
             {
-                if (_effect.ExplodeAtEnd) Impact(null, new Vector3(pos.x, 0f, pos.z));
+                if (_effect.ExplodeAtEnd) Impact(null, new Vector3(next.x, 0f, next.z));
                 else Finish();
             }
         }
@@ -99,6 +121,7 @@ namespace RealmWardens.Skills
         {
             _flying = false;
             _target = null;
+            _shooter = null;
             _ctx = default;
             if (_pooled == null) _pooled = GetComponent<PooledObject>(); // added by the pool after Awake
             if (_pooled != null) _pooled.Despawn();
