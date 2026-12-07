@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-07 — ปรับ UI ให้สมดุล ตัวหนังสือ/คอมโพเนนต์ไม่ใหญ่จนล้นจอ
+**สาเหตุ**
+- Canvas ใช้ `matchWidthOrHeight = 0` (ยึดความกว้างอย่างเดียว) → จอกว้าง/Game view แนวนอนหรือ Free Aspect
+  ความสูง canvas เหลือน้อย ทุกอย่างดูใหญ่และล้นแผง
+- บางส่วนเกินขนาดเองแม้จอแนวตั้ง: แถบ stat 2 คอลัมน์ (964 > 951 px), หน้า Customize สูงรวม ~772 > 768 px
+
+**แก้**
+- `UI/SafeAreaFrame` (ใหม่): ให้ UI อยู่ใน `Screen.safeArea` (รอยบาก/home bar) และถ้าจอกว้างกว่า 3:4
+  จะจัดเป็นคอลัมน์กลางจอ; คำนวณใหม่เฉพาะเมื่อขนาดจอเปลี่ยน ไม่ alloc
+- `CreationSceneBuilder.CreateCanvas` ใช้ร่วมกันทั้งหน้าสร้างตัวละครและ HUD ของ Sandbox:
+  1080×1920 + `ScreenMatchMode.Expand` (พื้นที่อ้างอิงทั้งหมดอยู่ในจอเสมอ) + `SafeAreaFrame`
+- ตัวหนังสือทั้งหมดเปิด TMP Auto Size (ย่อได้ถึง 65%) + `Ellipsis` แทนการล้นกรอบ; ปุ่มมี margin
+- ลดขนาดตัวหนังสือ (หัวข้อ 64→54, ปุ่ม 36→32, คำอธิบาย 36/30→30/26, stat 28→24 ฯลฯ)
+  และปรับขนาดช่อง/แถวให้พอดีแผง (ปุ่มเผ่า/คลาส 220 กว้าง, แถบ stat 450, แถว Customize 58, swatch 52)
+- `DamageNumbers._fontSize` ค่าเริ่มต้น 4 → 3.2
+
+**ตรวจแล้ว**
+- runtime scripts คอมไพล์กับ UnityEngine reference DLL ผ่าน ไม่มี warning ใหม่; CoreTests 111 ผ่าน
+- Editor builder คอมไพล์นอก Unity ไม่ได้ (ไม่มี UnityEditor/TMP DLL) — ต้องกด Build Scenes ใน Unity ตรวจ
+
 ## 2026-12-07 — อาวุธระยะไกลยิงทะลุสิ่งกีดขวางไม่ได้ + ท่าโจมตีใหม่ทั้งตัว
 **ยิงทะลุไม่ได้ (ทั้งผู้เล่นและศัตรู)**
 - `Core/Combat/LineOfSightRules` + `SightHit` (pure): ตัดสินว่า collider ที่ขวางทางยิง บัง / ไม่บัง / โดนแทน

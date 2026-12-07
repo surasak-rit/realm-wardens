@@ -135,15 +135,7 @@ namespace RealmWardens.EditorTools
             es.AddComponent<StandaloneInputModule>();
 #endif
 
-            var canvasGo = new GameObject("Canvas", typeof(RectTransform));
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080f, 1920f);
-            scaler.matchWidthOrHeight = 0f;
-            canvasGo.AddComponent<GraphicRaycaster>();
-            var canvasRt = (RectTransform)canvasGo.transform;
+            var canvasRt = CreateCanvas("Canvas");
 
             // Drag area over the preview
             var drag = Node("PreviewDragArea", canvasRt);
@@ -155,15 +147,15 @@ namespace RealmWardens.EditorTools
             // Header
             var header = Node("Header", canvasRt);
             Stretch(header, 0f, 0.9f, 1f, 1f);
-            var title = Text(header, "StepTitle", "Choose your Race", 64, TextAlignmentOptions.Center);
+            var title = Text(header, "StepTitle", "Choose your Race", 54, TextAlignmentOptions.Center);
             Stretch(title.rectTransform, 0f, 0.3f, 1f, 1f);
             title.fontStyle = FontStyles.Bold;
-            var counter = Text(header, "StepCounter", "1 / 5", 34, TextAlignmentOptions.Center);
+            var counter = Text(header, "StepCounter", "1 / 5", 28, TextAlignmentOptions.Center);
             Stretch(counter.rectTransform, 0f, 0f, 1f, 0.35f);
 
             // Content panel
             var panel = Node("Panel", canvasRt);
-            Stretch(panel, 0.03f, 0.1f, 0.97f, 0.5f);
+            Stretch(panel, 0.04f, 0.09f, 0.96f, 0.5f);
             panel.gameObject.AddComponent<Image>().color = PanelColor;
 
             var raceView = BuildRaceView(panel);
@@ -174,7 +166,7 @@ namespace RealmWardens.EditorTools
 
             // Footer
             var footer = Node("Footer", canvasRt);
-            Stretch(footer, 0.03f, 0.015f, 0.97f, 0.085f);
+            Stretch(footer, 0.04f, 0.02f, 0.96f, 0.075f);
             var back = Button(footer, "BackButton", "Back", ButtonColor, out _);
             Stretch((RectTransform)back.transform, 0f, 0f, 0.32f, 1f);
             var next = Button(footer, "NextButton", "Next", AccentColor, out var nextLabel);
@@ -199,13 +191,36 @@ namespace RealmWardens.EditorTools
             return controller;
         }
 
+        /// <summary>
+        /// Portrait UI canvas shared by every scene: 1080×1920 reference, <see cref="CanvasScaler.ScreenMatchMode.Expand"/>
+        /// so the whole reference area always fits (no overflow on wide / landscape screens), and a
+        /// <see cref="RealmWardens.UI.SafeAreaFrame"/> child (notch + centred column) that UI goes into.
+        /// </summary>
+        public static RectTransform CreateCanvas(string name)
+        {
+            var canvasGo = new GameObject(name, typeof(RectTransform));
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 1920f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            scaler.referencePixelsPerUnit = 100f;
+            canvasGo.AddComponent<GraphicRaycaster>();
+
+            var frame = Node("SafeArea", canvasGo.transform);
+            Stretch(frame, 0f, 0f, 1f, 1f);
+            frame.gameObject.AddComponent<RealmWardens.UI.SafeAreaFrame>();
+            return frame;
+        }
+
         private static RectTransform ViewRoot(RectTransform panel, string name)
         {
             var rt = Node(name, panel);
             Stretch(rt, 0f, 0f, 1f, 1f);
             var layout = rt.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(32, 32, 28, 28);
-            layout.spacing = 18f;
+            layout.padding = new RectOffset(28, 28, 24, 24);
+            layout.spacing = 14f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -216,8 +231,8 @@ namespace RealmWardens.EditorTools
         private static RaceSelectView BuildRaceView(RectTransform panel)
         {
             var root = ViewRoot(panel, "RaceView");
-            var list = OptionGrid(root, "Races", new Vector2(225f, 110f), 4, 120f, swatch: false);
-            var desc = Text(root, "Description", "", 36, TextAlignmentOptions.TopLeft);
+            var list = OptionGrid(root, "Races", new Vector2(220f, 96f), 4, 100f, swatch: false);
+            var desc = Text(root, "Description", "", 30, TextAlignmentOptions.TopLeft);
             Flexible(desc.gameObject);
             var view = root.gameObject.AddComponent<RaceSelectView>();
             Wire(view, "_races", list);
@@ -228,17 +243,18 @@ namespace RealmWardens.EditorTools
         private static ClassSelectView BuildClassView(RectTransform panel)
         {
             var root = ViewRoot(panel, "ClassView");
-            var list = OptionGrid(root, "Classes", new Vector2(225f, 84f), 4, 186f, swatch: false);
-            var desc = Text(root, "Description", "", 30, TextAlignmentOptions.TopLeft);
-            Preferred(desc.gameObject, 170f);
+            var list = OptionGrid(root, "Classes", new Vector2(220f, 76f), 4, 166f, swatch: false);
+            var desc = Text(root, "Description", "", 26, TextAlignmentOptions.TopLeft);
+            Flexible(desc.gameObject);
 
             var bars = Node("StatBars", root);
             var grid = bars.gameObject.AddComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(470f, 54f);
-            grid.spacing = new Vector2(24f, 10f);
+            grid.cellSize = new Vector2(450f, 46f);
+            grid.spacing = new Vector2(20f, 8f);
+            grid.childAlignment = TextAnchor.UpperCenter;
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
-            Preferred(bars.gameObject, 190f);
+            Preferred(bars.gameObject, 154f);
             var barComponents = new Object[6];
             for (int i = 0; i < barComponents.Length; i++) barComponents[i] = Bar(bars, "Stat" + i);
 
@@ -252,7 +268,7 @@ namespace RealmWardens.EditorTools
         private static CustomizeView BuildCustomizeView(RectTransform panel)
         {
             var root = ViewRoot(panel, "CustomizeView");
-            root.GetComponent<VerticalLayoutGroup>().spacing = 8f;
+            root.GetComponent<VerticalLayoutGroup>().spacing = 6f;
             string[] partNames = { "Body", "Face", "Hair", "Beard" };
             var cyclers = new Object[4];
             for (int i = 0; i < 4; i++) cyclers[i] = Cycler(root, partNames[i]);
@@ -262,22 +278,22 @@ namespace RealmWardens.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 var row = Node(colorNames[i] + "Colors", root);
-                Preferred(row.gameObject, 74f);
+                Preferred(row.gameObject, 58f);
                 var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
                 h.spacing = 12f;
                 h.childControlWidth = true;
                 h.childControlHeight = true;
                 h.childForceExpandWidth = false;
                 h.childForceExpandHeight = true;
-                var label = Text(row, "Title", colorNames[i], 32, TextAlignmentOptions.MidlineLeft);
-                label.gameObject.AddComponent<LayoutElement>().preferredWidth = 170f;
-                var swatches = OptionGrid(row, "Swatches", new Vector2(64f, 64f), 0, 74f, swatch: true);
+                var label = Text(row, "Title", colorNames[i], 28, TextAlignmentOptions.MidlineLeft);
+                label.gameObject.AddComponent<LayoutElement>().preferredWidth = 150f;
+                var swatches = OptionGrid(row, "Swatches", new Vector2(52f, 52f), 0, 58f, swatch: true);
                 swatches.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1f;
                 swatchRows[i] = swatches;
             }
 
             var randomize = Button(root, "RandomizeButton", "Randomize", ButtonColor, out _);
-            Preferred(randomize.gameObject, 76f);
+            Preferred(randomize.gameObject, 64f);
 
             var view = root.gameObject.AddComponent<CustomizeView>();
             WireArray(view, "_partRows", cyclers);
@@ -289,27 +305,27 @@ namespace RealmWardens.EditorTools
         private static NameView BuildNameView(RectTransform panel)
         {
             var root = ViewRoot(panel, "NameView");
-            var label = Text(root, "Label", "What is your name, warden?", 40, TextAlignmentOptions.Center);
-            Preferred(label.gameObject, 80f);
+            var label = Text(root, "Label", "What is your name, warden?", 34, TextAlignmentOptions.Center);
+            Preferred(label.gameObject, 64f);
 
             var inputGo = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
             inputGo.name = "NameInput";
             inputGo.transform.SetParent(root, false);
-            Preferred(inputGo, 110f);
+            Preferred(inputGo, 96f);
             var input = inputGo.GetComponent<TMP_InputField>();
-            input.pointSize = 48f;
+            input.pointSize = 40f;
             foreach (var t in inputGo.GetComponentsInChildren<TMP_Text>(true))
             {
                 t.font = s_font;
-                t.fontSize = 48f;
+                t.fontSize = 40f;
                 t.alignment = TextAlignmentOptions.Center;
             }
             if (input.placeholder is TMP_Text ph) ph.text = "Enter name...";
             input.lineType = TMP_InputField.LineType.SingleLine;
 
-            var error = Text(root, "Error", "", 32, TextAlignmentOptions.Center);
+            var error = Text(root, "Error", "", 26, TextAlignmentOptions.Center);
             error.color = new Color(1f, 0.5f, 0.45f);
-            Preferred(error.gameObject, 90f);
+            Preferred(error.gameObject, 80f);
 
             var view = root.gameObject.AddComponent<NameView>();
             Wire(view, "_input", input);
@@ -320,7 +336,7 @@ namespace RealmWardens.EditorTools
         private static ConfirmView BuildConfirmView(RectTransform panel)
         {
             var root = ViewRoot(panel, "ConfirmView");
-            var summary = Text(root, "Summary", "", 42, TextAlignmentOptions.Center);
+            var summary = Text(root, "Summary", "", 34, TextAlignmentOptions.Center);
             Flexible(summary.gameObject);
             var view = root.gameObject.AddComponent<ConfirmView>();
             Wire(view, "_summary", summary);
@@ -335,7 +351,7 @@ namespace RealmWardens.EditorTools
             Preferred(rt.gameObject, height);
             var grid = rt.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = cell;
-            grid.spacing = new Vector2(swatch ? 12f : 16f, 14f);
+            grid.spacing = new Vector2(swatch ? 10f : 12f, 12f);
             grid.childAlignment = swatch ? TextAnchor.MiddleLeft : TextAnchor.UpperCenter;
             if (columns > 0)
             {
@@ -361,7 +377,7 @@ namespace RealmWardens.EditorTools
         private static OptionCycler Cycler(RectTransform parent, string title)
         {
             var row = Node(title + "Row", parent);
-            Preferred(row.gameObject, 70f);
+            Preferred(row.gameObject, 58f);
             var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = 12f;
             h.childControlWidth = true;
@@ -369,14 +385,14 @@ namespace RealmWardens.EditorTools
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = true;
 
-            var label = Text(row, "Title", title, 32, TextAlignmentOptions.MidlineLeft);
-            label.gameObject.AddComponent<LayoutElement>().preferredWidth = 170f;
+            var label = Text(row, "Title", title, 28, TextAlignmentOptions.MidlineLeft);
+            label.gameObject.AddComponent<LayoutElement>().preferredWidth = 150f;
             var prev = Button(row, "Prev", "<", ButtonColor, out _);
-            prev.gameObject.AddComponent<LayoutElement>().preferredWidth = 90f;
-            var value = Text(row, "Value", "", 32, TextAlignmentOptions.Center);
+            prev.gameObject.AddComponent<LayoutElement>().preferredWidth = 84f;
+            var value = Text(row, "Value", "", 28, TextAlignmentOptions.Center);
             value.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             var next = Button(row, "Next", ">", ButtonColor, out _);
-            next.gameObject.AddComponent<LayoutElement>().preferredWidth = 90f;
+            next.gameObject.AddComponent<LayoutElement>().preferredWidth = 84f;
 
             var cycler = row.gameObject.AddComponent<OptionCycler>();
             Wire(cycler, "_title", label);
@@ -389,15 +405,15 @@ namespace RealmWardens.EditorTools
         private static StatBar Bar(RectTransform parent, string name)
         {
             var rt = Node(name, parent);
-            var label = Text(rt, "Label", "", 28, TextAlignmentOptions.MidlineLeft);
-            Stretch(label.rectTransform, 0f, 0f, 0.36f, 1f);
+            var label = Text(rt, "Label", "", 24, TextAlignmentOptions.MidlineLeft);
+            Stretch(label.rectTransform, 0f, 0f, 0.38f, 1f);
             var track = Node("Track", rt);
-            Stretch(track, 0.37f, 0.3f, 0.8f, 0.7f);
+            Stretch(track, 0.4f, 0.32f, 0.8f, 0.68f);
             track.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.12f);
             var fill = Node("Fill", track);
             Stretch(fill, 0f, 0f, 0.5f, 1f);
             fill.gameObject.AddComponent<Image>().color = AccentColor;
-            var value = Text(rt, "Value", "", 28, TextAlignmentOptions.MidlineRight);
+            var value = Text(rt, "Value", "", 24, TextAlignmentOptions.MidlineRight);
             Stretch(value.rectTransform, 0.8f, 0f, 1f, 1f);
 
             var bar = rt.gameObject.AddComponent<StatBar>();
@@ -421,8 +437,9 @@ namespace RealmWardens.EditorTools
             colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.6f);
             button.colors = colors;
 
-            text = Text(rt, "Label", label, 36, TextAlignmentOptions.Center);
+            text = Text(rt, "Label", label, 32, TextAlignmentOptions.Center);
             Stretch(text.rectTransform, 0f, 0f, 1f, 1f);
+            text.margin = new Vector4(10f, 4f, 10f, 4f);
             text.raycastTarget = false;
             return button;
         }
@@ -434,6 +451,11 @@ namespace RealmWardens.EditorTools
             t.font = s_font;
             t.text = value;
             t.fontSize = size;
+            // Long words / translations shrink to fit (down to 65%) instead of spilling out of their box.
+            t.enableAutoSizing = true;
+            t.fontSizeMax = size;
+            t.fontSizeMin = Mathf.Round(size * 0.65f);
+            t.overflowMode = TextOverflowModes.Ellipsis;
             t.alignment = align;
             t.color = TextColor;
             t.richText = true;

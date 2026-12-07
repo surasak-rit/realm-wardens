@@ -274,18 +274,11 @@ namespace RealmWardens.EditorTools
             es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
 #endif
 
-            var canvasGo = new GameObject("HUD", typeof(RectTransform));
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
-            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080f, 1920f);
-            scaler.matchWidthOrHeight = 0f;
-            canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            var frame = CreationSceneBuilder.CreateCanvas("HUD");
 
             // Touch area: lower-left; the right side stays free for skill buttons (Phase 4).
             var area = new GameObject("JoystickArea", typeof(RectTransform)).GetComponent<RectTransform>();
-            area.SetParent(canvasGo.transform, false);
+            area.SetParent(frame, false);
             area.anchorMin = new Vector2(0f, 0f);
             area.anchorMax = new Vector2(0.62f, 0.55f);
             area.offsetMin = area.offsetMax = Vector2.zero;

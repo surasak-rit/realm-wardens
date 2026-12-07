@@ -15,7 +15,7 @@ namespace RealmWardens.Combat
         [SerializeField, Min(4)] private int _capacity = 40;
         [SerializeField] private float _lifetime = 0.8f;
         [SerializeField] private float _riseSpeed = 1.6f;
-        [SerializeField] private float _fontSize = 4f;
+        [SerializeField] private float _fontSize = 3.2f;
         [SerializeField] private float _critScale = 1.45f;
         [SerializeField] private Color _enemyHitColor = Color.white;
         [SerializeField] private Color _critColor = new Color(1f, 0.85f, 0.2f);
