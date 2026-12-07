@@ -3,7 +3,9 @@
     "rootNamespace": "RealmWardens.Classes",
     "references": [
         "RealmWardens.Core",
-        "RealmWardens.Character"
+        "RealmWardens.Character",
+        "RealmWardens.Combat",
+        "RealmWardens.Skills"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

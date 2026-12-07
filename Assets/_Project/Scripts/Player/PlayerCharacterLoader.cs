@@ -10,7 +10,7 @@ namespace RealmWardens.Player
 {
     /// <summary>
     /// Builds the saved character on this object when the scene starts, then hands the stats and
-    /// class to movement (<see cref="PlayerController"/>) and animation (<see cref="PlayerAnimator"/>).
+    /// class to movement (<see cref="PlayerController"/>), animation (<see cref="PlayerAnimator"/>) and combat (<see cref="PlayerCombat"/>).
     /// Parts/colors that no longer exist in the data are repaired and the save is updated.
     /// </summary>
     [RequireComponent(typeof(CharacterAppearance))]
@@ -22,6 +22,8 @@ namespace RealmWardens.Player
 
         [SerializeField] private PlayerController _controller;
         [SerializeField] private PlayerAnimator _animator;
+        [Tooltip("Optional: combat (HP, basic attack, passives). Empty in non-fighting scenes.")]
+        [SerializeField] private PlayerCombat _combat;
 
         private CharacterAppearance _appearance;
 
@@ -76,6 +78,7 @@ namespace RealmWardens.Player
             var stats = cls.ComputeStats(race);
             if (_controller != null) _controller.SetMoveSpeed(stats.moveSpeed);
             if (_animator != null) _animator.Bind(cls);
+            if (_combat != null) _combat.Setup(race, cls, stats);
             Debug.Log($"[Player] Loaded {Profile} — {stats}", this);
         }
     }

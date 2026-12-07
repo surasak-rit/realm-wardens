@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd85ca156357045c69332ccb9b24fe7d, type: 3}
+  m_Name: Race_dwarf
+  m_EditorClassIdentifier: RealmWardens.Character::RealmWardens.Character.RaceDefinition
+  _id: dwarf
+  _displayName: Dwarf
+  _description: Sturdy and heavily armored, but slow.
+  _baseStats:
+    maxHealth: 120
+    armor: 11.5
+    moveSpeed: 4.4
+    attackSpeed: 0.9
+    damage: 10
+    critChance: 0.05
+    attackRange: 0
+  _passive: {fileID: 11400000, guid: d41df58db58894a569d98ce5ff3d61ad, type: 2}
+  _skinPalette:
+  - {r: 0.94509804, g: 0.7882353, b: 0.64705884, a: 1}
+  - {r: 0.8784314, g: 0.6745098, b: 0.4117647, a: 1}
+  - {r: 0.7764706, g: 0.5254902, b: 0.25882354, a: 1}
+  - {r: 0.5529412, g: 0.33333334, b: 0.14117648, a: 1}
+  _allowsFacialHair: 1
+  _characterScale: {x: 1.12, y: 0.86, z: 1.12}
+  _featurePieces:
+  - shape: 0
+    anchor: 2
+    position: {x: 0, y: -0.04, z: 0.31}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.1, y: 0.1, z: 0.1}
+    tint: 0
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  _rigPrefab: {fileID: 0}
+  _voiceClips: []

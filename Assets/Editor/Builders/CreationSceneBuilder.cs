@@ -41,10 +41,13 @@ namespace RealmWardens.EditorTools
             if (!EnsureTmpEssentials()) return false;
             ProjectSetup.EnsureFolders();
 
-            var db = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharacterDataBuilder.DatabasePath);
-            if (db == null) db = CharacterDataBuilder.Build(false);
+            if (AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharacterDataBuilder.DatabasePath) == null)
+                CharacterDataBuilder.Build(false);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Load after NewScene: opening a scene unloads unused assets, so a reference held from before
+            // becomes a destroyed object and is saved as an empty _database (fileID 0).
+            var db = AssetDatabase.LoadAssetAtPath<CharacterDatabase>(CharacterDataBuilder.DatabasePath);
             var stage = BuildStage(db);
             var controller = BuildUi(db, stage);
             EditorSceneManager.SaveScene(scene, ScenePath);

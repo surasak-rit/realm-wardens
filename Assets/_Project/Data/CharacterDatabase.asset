@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48849c553c2da47199f1530890af7369, type: 3}
+  m_Name: CharacterDatabase
+  m_EditorClassIdentifier: RealmWardens.Data::RealmWardens.Data.CharacterDatabase
+  _races:
+  - {fileID: 11400000, guid: 4314609493be64afaafe87210659b939, type: 2}
+  - {fileID: 11400000, guid: b3dd65fd66745467ba14784489d1df05, type: 2}
+  - {fileID: 11400000, guid: 8cefc6d47f7374ef58aa6d48f63786d9, type: 2}
+  - {fileID: 11400000, guid: 178a2b328a261426787b5891eab3f347, type: 2}
+  _classes:
+  - {fileID: 11400000, guid: 70a4d319051c6402792f8b8abd2a372a, type: 2}
+  - {fileID: 11400000, guid: a115ad6849b074ccfa64fb8bd730815c, type: 2}
+  - {fileID: 11400000, guid: af7e225e699644dc69e74011bbd7d072, type: 2}
+  - {fileID: 11400000, guid: 436c24e9982054ab4b3c08c28e1b839e, type: 2}
+  - {fileID: 11400000, guid: 6385eef7086af45fab5d93701e769c1f, type: 2}
+  - {fileID: 11400000, guid: 1c745f058ecac433abad214ad3f8b7b1, type: 2}
+  - {fileID: 11400000, guid: 45caec5a6ddc64302aa3897e56278029, type: 2}
+  _parts:
+  - {fileID: 11400000, guid: 7aae251f748d34f3a8eba7adc2ab2f1b, type: 2}
+  - {fileID: 11400000, guid: 5c6a9a71153b54b0aa39abe4c913baa9, type: 2}
+  - {fileID: 11400000, guid: 47b6817747e004998a0ee61873f3916e, type: 2}
+  - {fileID: 11400000, guid: 35243f57702f34afeb1393b92bbea68b, type: 2}
+  - {fileID: 11400000, guid: c749a06f5ce2b45e0be2ec99aed6a5a2, type: 2}
+  - {fileID: 11400000, guid: 802efa902b4464d018c1846bc75af771, type: 2}
+  - {fileID: 11400000, guid: 0117be82ea8e24a91a2dc2141e5f03f1, type: 2}
+  - {fileID: 11400000, guid: c35278d9b808642a79ab028a93103630, type: 2}
+  - {fileID: 11400000, guid: 1cd7f25581a774f49a1d9c1b95bccff6, type: 2}
+  - {fileID: 11400000, guid: 07b41469a296a406eba7628ec78e5e61, type: 2}
+  - {fileID: 11400000, guid: 9daa279fd85cb4c41b5aa3a3a04c4ffa, type: 2}
+  - {fileID: 11400000, guid: 89dec3b9980924dbda67be26f1c87030, type: 2}
+  - {fileID: 11400000, guid: 908a99df84a9f429eadd2c16c64bff16, type: 2}
+  - {fileID: 11400000, guid: 8e17505e32241409a900c0f2cae11923, type: 2}
+  - {fileID: 11400000, guid: ee2a0dc14cde7400bac984b7ace468b3, type: 2}
+  _hairPalette:
+  - {r: 0.16862746, g: 0.16862746, b: 0.16862746, a: 1}
+  - {r: 0.3529412, g: 0.21960784, b: 0.14509805, a: 1}
+  - {r: 0.54509807, g: 0.3529412, b: 0.16862746, a: 1}
+  - {r: 0.7764706, g: 0.5568628, b: 0.24705882, a: 1}
+  - {r: 0.9019608, g: 0.7647059, b: 0.41568628, a: 1}
+  - {r: 0.8509804, g: 0.8509804, b: 0.8509804, a: 1}
+  - {r: 0.6901961, g: 0.1882353, b: 0.16470589, a: 1}
+  - {r: 0.24313726, g: 0.43529412, b: 0.6901961, a: 1}
+  _eyePalette:
+  - {r: 0.23137255, g: 0.16470589, b: 0.11764706, a: 1}
+  - {r: 0.2901961, g: 0.48235294, b: 0.7176471, a: 1}
+  - {r: 0.24705882, g: 0.56078434, b: 0.30588236, a: 1}
+  - {r: 0.5411765, g: 0.41568628, b: 0.18431373, a: 1}
+  - {r: 0.5568628, g: 0.26666668, b: 0.6784314, a: 1}
+  - {r: 0.7529412, g: 0.22352941, b: 0.16862746, a: 1}
+  _outfitPalette:
+  - {r: 0.7529412, g: 0.22352941, b: 0.16862746, a: 1}
+  - {r: 0.18039216, g: 0.5254902, b: 0.75686276, a: 1}
+  - {r: 0.15294118, g: 0.68235296, b: 0.3764706, a: 1}
+  - {r: 0.5568628, g: 0.26666668, b: 0.6784314, a: 1}
+  - {r: 0.9019608, g: 0.49411765, b: 0.13333334, a: 1}
+  - {r: 0.20392157, g: 0.28627452, b: 0.36862746, a: 1}
+  - {r: 0.94509804, g: 0.76862746, b: 0.05882353, a: 1}
+  - {r: 0.9254902, g: 0.9411765, b: 0.94509804, a: 1}
+  _placeholderMaterial: {fileID: 2100000, guid: 5592d403978744c328514eea44769a72, type: 2}

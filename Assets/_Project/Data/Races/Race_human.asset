@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd85ca156357045c69332ccb9b24fe7d, type: 3}
+  m_Name: Race_human
+  m_EditorClassIdentifier: RealmWardens.Character::RealmWardens.Character.RaceDefinition
+  _id: human
+  _displayName: Human
+  _description: Balanced in every way. Adaptable and resourceful.
+  _baseStats:
+    maxHealth: 100
+    armor: 10
+    moveSpeed: 5
+    attackSpeed: 1
+    damage: 10
+    critChance: 0.05
+    attackRange: 0
+  _passive: {fileID: 11400000, guid: 8d81af415d84d4b0e9327a3f81ee6ee2, type: 2}
+  _skinPalette:
+  - {r: 0.9647059, g: 0.84313726, b: 0.6901961, a: 1}
+  - {r: 0.91764706, g: 0.7529412, b: 0.5254902, a: 1}
+  - {r: 0.81960785, g: 0.6392157, b: 0.45490196, a: 1}
+  - {r: 0.6509804, g: 0.48235294, b: 0.35686275, a: 1}
+  - {r: 0.49019608, g: 0.3529412, b: 0.26666668, a: 1}
+  - {r: 0.30588236, g: 0.21176471, b: 0.16078432, a: 1}
+  _allowsFacialHair: 1
+  _characterScale: {x: 1, y: 1, z: 1}
+  _featurePieces: []
+  _rigPrefab: {fileID: 0}
+  _voiceClips: []

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-4834921186947704284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26f559b2d3e874ef2845b320f0a1b8be, type: 3}
+  m_Name: Skill_basic_swordsman_Cleave
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.AreaDamageEffect
+  _center: 0
+  _radius: 0
+  _angle: 120
+  _multiplier: 1
+  _flags: 1
+  _maxTargets: 0
+  _onHit: []
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 348c17601e66f418f87aee388595d569, type: 3}
+  m_Name: Skill_basic_swordsman
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.SkillDefinition
+  _id: basic_swordsman
+  _displayName: Cleave
+  _description: Slashes every enemy in a wide arc in front.
+  _targeting: 0
+  _range: 0
+  _cooldown: 0
+  _effects:
+  - {fileID: -4834921186947704284}

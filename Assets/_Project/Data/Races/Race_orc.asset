@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd85ca156357045c69332ccb9b24fe7d, type: 3}
+  m_Name: Race_orc
+  m_EditorClassIdentifier: RealmWardens.Character::RealmWardens.Character.RaceDefinition
+  _id: orc
+  _displayName: Orc
+  _description: Hits hard, but thin-skinned armor.
+  _baseStats:
+    maxHealth: 105
+    armor: 8
+    moveSpeed: 5
+    attackSpeed: 0.95
+    damage: 12
+    critChance: 0.05
+    attackRange: 0
+  _passive: {fileID: 11400000, guid: ca5ff2e00011b4baab00c0037012c52e, type: 2}
+  _skinPalette:
+  - {r: 0.5529412, g: 0.69803923, b: 0.33333334, a: 1}
+  - {r: 0.43137255, g: 0.5803922, b: 0.25882354, a: 1}
+  - {r: 0.33333334, g: 0.47843137, b: 0.21176471, a: 1}
+  - {r: 0.47843137, g: 0.54901963, b: 0.3529412, a: 1}
+  - {r: 0.6117647, g: 0.5568628, b: 0.3529412, a: 1}
+  _allowsFacialHair: 1
+  _characterScale: {x: 1.12, y: 1.08, z: 1.12}
+  _featurePieces:
+  - shape: 3
+    anchor: 2
+    position: {x: 0.08, y: -0.15, z: 0.27}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.04, y: 0.08, z: 0.04}
+    tint: 5
+    fixedColor: {r: 0.9490196, g: 0.92156863, b: 0.827451, a: 1}
+  - shape: 3
+    anchor: 2
+    position: {x: -0.08, y: -0.15, z: 0.27}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.04, y: 0.08, z: 0.04}
+    tint: 5
+    fixedColor: {r: 0.9490196, g: 0.92156863, b: 0.827451, a: 1}
+  _rigPrefab: {fileID: 0}
+  _voiceClips: []

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3894477505713177057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26f559b2d3e874ef2845b320f0a1b8be, type: 3}
+  m_Name: Skill_fortress_bolt_Burst
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.AreaDamageEffect
+  _center: 1
+  _radius: 1.2
+  _angle: 360
+  _multiplier: 1
+  _flags: 2
+  _maxTargets: 0
+  _onHit: []
+--- !u!114 &-1278941769238708865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b55aa7364e24d468da15f70f6e7a347d, type: 3}
+  m_Name: Skill_fortress_bolt_Shot
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.ProjectileEffect
+  _prefab: {fileID: 1422607827423939073, guid: 4701ac5df791447dda6ceeb7234e795a, type: 3}
+  _speed: 12
+  _homing: 1
+  _hitRadius: 0.4
+  _rangeMultiplier: 1.3
+  _explodeAtEnd: 1
+  _spread: 0
+  _onHit:
+  - {fileID: -3894477505713177057}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 348c17601e66f418f87aee388595d569, type: 3}
+  m_Name: Skill_fortress_bolt
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.SkillDefinition
+  _id: fortress_bolt
+  _displayName: Fortress Bolt
+  _description: Heavy shot that bursts where it lands.
+  _targeting: 0
+  _range: 0
+  _cooldown: 0
+  _effects:
+  - {fileID: -1278941769238708865}

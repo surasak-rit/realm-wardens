@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3954820973764576945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 159da0a209bdd4f67a2a5cdb1cb80f64, type: 3}
+  m_Name: Skill_basic_brawler_Punch
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.DamageEffect
+  _multiplier: 1
+  _flags: 1
+  _onHit: []
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 348c17601e66f418f87aee388595d569, type: 3}
+  m_Name: Skill_basic_brawler
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.SkillDefinition
+  _id: basic_brawler
+  _displayName: Combo Punch
+  _description: "Fast punches; every third hit lands \xD71.8."
+  _targeting: 0
+  _range: 0
+  _cooldown: 0
+  _effects:
+  - {fileID: -3954820973764576945}

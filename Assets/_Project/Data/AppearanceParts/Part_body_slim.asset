@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 807b55e1bc8754297bbe3764285cfd6e, type: 3}
+  m_Name: Part_body_slim
+  m_EditorClassIdentifier: RealmWardens.Character::RealmWardens.Character.AppearancePartDefinition
+  _id: body_slim
+  _displayName: Slim
+  _slot: 0
+  _raceIds: []
+  _pieces:
+  - shape: 0
+    anchor: 2
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.62, y: 0.62, z: 0.62}
+    tint: 0
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 1
+    anchor: 1
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.46, y: 0.3, z: 0.36}
+    tint: 3
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 3
+    anchor: 1
+    position: {x: 0, y: -0.12, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.48000002, y: 0.07, z: 0.38000003}
+    tint: 4
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 1
+    anchor: 8
+    position: {x: -0.009999998, y: -0.17, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.17, y: 0.17, z: 0.17}
+    tint: 4
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 1
+    anchor: 9
+    position: {x: 0.009999998, y: -0.17, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.17, y: 0.17, z: 0.17}
+    tint: 4
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 1
+    anchor: 6
+    position: {x: 0, y: -0.16, z: 0.03}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.12, y: 0.15, z: 0.12}
+    tint: 3
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 1
+    anchor: 7
+    position: {x: 0, y: -0.16, z: 0.03}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.12, y: 0.15, z: 0.12}
+    tint: 3
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 0
+    anchor: 3
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.15, y: 0.15, z: 0.15}
+    tint: 0
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  - shape: 0
+    anchor: 4
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.15, y: 0.15, z: 0.15}
+    tint: 0
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  _meshPrefab: {fileID: 0}
+  _meshTint: 3

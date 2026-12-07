@@ -38,12 +38,14 @@ Assets/_Project/
                   Pooling/Pool, Save/(SaveSystem, FileSaveStorage, GameSaveData, Migrations/), Randomness/(SeededRandom, StableHash),
                   Stats/(StatBlock, StatModifier, StatCalculator, RaceBalance), Movement/(JoystickMath, MovementMath),
                   Character/(CharacterProfile, CharacterCatalog, CharacterProfileValidator, CharacterCreationFlow,
-                             CharacterNameRules, AppearanceRandomizer, ColorHex, WeaponType, PassiveKind)
+                             CharacterNameRules, AppearanceRandomizer, ColorHex, WeaponType, PassiveKind),
+                  Combat/(DamageCalculator, Health, StatusEffectSet, AttackPattern, AttackCycle, TargetMath,
+                          RacePassiveRules, Team/TeamRules, TargetCategory, DamageInfo, DamageResult, CombatTuningValues)
     Bootstrap/   (GameBootstrap, BootSceneLoader, UnityJsonSerializer, GameObjectPool, PooledObject)
     Character/   (CharacterAppearance, PlaceholderRigAnimator, RaceDefinition, AppearancePartDefinition, PassiveEffect, PrimitivePiece)
                   — CharacterProfile / WeaponType / StatCalculator อยู่ใน Core เพื่อให้ test นอก Unity ได้
     Classes/     (ClassDefinition (+ ComputeStats), BasicAttack, ClassAnimatorBinder)
-    Skills/      (SkillDefinition, SkillEffect + effect types, SkillCaster, Cooldowns, StatusEffects,
+    Skills/      (SkillDefinition, SkillEffect + Effects/, Projectile, SkillContext, SkillCaster, Cooldowns, StatusEffects,
                   SkillTreeDefinition, SkillNode, SkillAllocation, SkillTreeValidator)
     Creation/    (CharacterCreationController, RaceSelectView, ClassSelectView, CustomizeView, NameView, ConfirmView,
                   PreviewStage, OptionList, OptionCycler, StatBar)
@@ -52,10 +54,11 @@ Assets/_Project/
     Loot/        (LootTable, LootRoller, PityCounter, CraftingRecipe, ForgeService)
     Essence/     (EssenceDefinition, EssenceClassVariant, EssenceMastery, EssenceDropRules,
                   WeaknessRule, EssenceBond, EssenceTransfer, EssenceCodex)
-    Enemies/     (EnemyUnit, EnemyFortress, EnemyAI, Destructible, Sealbreaker)
+    Enemies/     (EnemyDefinition, EnemyUnit, EnemyFortress, EnemyAI, EnemySpawner, Destructible, NavMeshRuntimeBaker, Sealbreaker)
     Boss/        (BossGenerator, BossGenerationRules, BossAffix, BossController, BossPhase,
                   BossNameTable, BossHealthBarUI)
-    Combat/      (IDamageable, DamageInfo, HealthComponent, DamageNumbers)
+    Combat/      (IDamageable, ITargetable, ICombatant, HealthComponent, TargetRegistry, CombatEvents, CombatTuning,
+                  CombatServices, PrefabPools, DamageNumbers, WorldHealthBar)
     Progression/ (Inventory, MergeSystem, LevelUpSystem, Currency, CharacterLevel)
     World/       (ZoneManager, Portal, LevelModifier)
     UI/          (HUD, FloatingJoystick, SkillButtons, SkillTreeView, Minimap, Popups, Wardrobe, ForgeView,
@@ -78,7 +81,7 @@ docs/            (GDD.md, CHANGELOG.md)
   - การสุ่มที่ต้องทำซ้ำได้ใช้ `SeededRandom` + `StableHash` เท่านั้น (ห้าม `System.Random`, `UnityEngine.Random`, `string.GetHashCode`)
 - หนึ่ง class ต่อหนึ่งไฟล์, namespace `RealmWardens.<Folder>`
 - ใช้ `[SerializeField] private` แทน public field
-- โค้ดที่ใช้ package (Input System, Cinemachine) ต้องครอบด้วย `#if RW_INPUT_SYSTEM` / `#if RW_CINEMACHINE`
+- โค้ดที่ใช้ package (Input System, Cinemachine, AI Navigation) ต้องครอบด้วย `#if RW_INPUT_SYSTEM` / `#if RW_CINEMACHINE` / `#if RW_AI_NAVIGATION`
   (versionDefines ใน asmdef) เพื่อให้โปรเจกต์ใหม่ที่ยังไม่ติดตั้ง package คอมไพล์ได้และเมนู Setup ยังใช้ได้
 - ห้ามใช้ `GameObject.Find`, `FindObjectOfType` ใน runtime loop
 - ห้าม `Instantiate`/`Destroy` ระหว่างต่อสู้ → ใช้ `ObjectPool<T>`
@@ -120,7 +123,7 @@ docs/            (GDD.md, CHANGELOG.md)
 - Sandbox scene สร้างด้วย editor script (พื้น, ต้นไม้ primitive, กำแพง)
 - ✅ เสร็จเมื่อ: ตัวละครที่สร้างไว้โผล่ในฉาก เดินได้ลื่น 60fps กล้องตามนุ่ม
 
-### Phase 3 — Combat Core  _(อ้างอิง GDD 3.2–3.4, 3.6)_
+### Phase 3 — Combat Core  _(อ้างอิง GDD 3.2–3.4, 3.6)_  ✅ โค้ดเสร็จแล้ว (2026-12-07) — รอตรวจใน Unity Editor
 - HealthComponent, IDamageable, targeting + projectile pool, ระบบ `SkillDefinition`/`SkillEffect` + StatusEffects
 - การโจมตีปกติของ **ครบ 7 คลาส** (ทำ Swordsman, Archer, Mage ก่อนเพื่อทดสอบ ประชิด/ไกล/เวท แล้วค่อยเพิ่มอีก 4)
 - อาวุธแสดงบน bone socket, Destructible wall, Enemy unit + Enemy fortress ยิงกลับ

@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 348c17601e66f418f87aee388595d569, type: 3}
+  m_Name: Skill_basic_lasher
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.SkillDefinition
+  _id: basic_lasher
+  _displayName: Whip Sweep
+  _description: Sweeps up to 4 enemies in front, slowing them and pulling them closer.
+  _targeting: 0
+  _range: 0
+  _cooldown: 0
+  _effects:
+  - {fileID: 6963871030731710045}
+--- !u!114 &2203589216095149217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c70ed1c2331974aca890235973b46704, type: 3}
+  m_Name: Skill_basic_lasher_Pull
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.DisplaceEffect
+  _distance: -1.2
+  _minGap: 1.2
+--- !u!114 &6963871030731710045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26f559b2d3e874ef2845b320f0a1b8be, type: 3}
+  m_Name: Skill_basic_lasher_Sweep
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.AreaDamageEffect
+  _center: 0
+  _radius: 0
+  _angle: 90
+  _multiplier: 0.8
+  _flags: 1
+  _maxTargets: 4
+  _onHit:
+  - {fileID: 8993208259172546006}
+  - {fileID: 2203589216095149217}
+--- !u!114 &8993208259172546006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7b90e0a89096493e8e0dc0b7ecb6e65, type: 3}
+  m_Name: Skill_basic_lasher_Slow
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.ApplyStatusEffect
+  _kind: 0
+  _duration: 1.5
+  _magnitude: 0.4
+  _scaleWithDamage: 0

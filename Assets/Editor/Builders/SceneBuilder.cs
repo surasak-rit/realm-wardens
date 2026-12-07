@@ -14,8 +14,9 @@ using UnityEngine.SceneManagement;
 namespace RealmWardens.EditorTools
 {
     /// <summary>
-    /// Builds the Boot and Sandbox scenes from code (Sandbox: player with movement + animation,
-    /// Cinemachine follow camera, floating joystick HUD) (never edit .unity YAML by hand), then the
+    /// Builds the Boot and Sandbox scenes from code (Sandbox: player with movement, animation and combat,
+    /// an enemy camp (<see cref="CombatSceneBuilder"/>), Cinemachine follow camera, floating joystick HUD)
+    /// (never edit .unity YAML by hand), then the
     /// character creation scene (<see cref="CreationSceneBuilder"/>). Re-running overwrites them.
     /// </summary>
     public static class SceneBuilder
@@ -72,7 +73,10 @@ namespace RealmWardens.EditorTools
 
         private static void BuildSandboxScene()
         {
+            // Combat data first: it creates prefabs/assets and must not run while the new scene is half built.
+            var combat = CombatDataBuilder.Build(false);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            combat = combat.Reload(); // NewScene unloaded the assets loaded above (they would be saved as empty refs)
 
             // Lighting: one warm directional light, bright flat ambient, short soft shadows.
             var lightGo = new GameObject("Directional Light");
@@ -120,6 +124,7 @@ namespace RealmWardens.EditorTools
             {
                 var p = new Vector3(rng.Range(-36f, 36f), 0f, rng.Range(-36f, 36f));
                 if (p.magnitude < 8f) continue; // keep spawn area clear
+                if ((p - CombatSceneBuilder.CampPosition).magnitude < 10f) continue; // keep the enemy camp clear
                 bool tooClose = false;
                 foreach (var q in placed)
                     if ((q - p).sqrMagnitude < 9f) { tooClose = true; break; }
@@ -134,7 +139,12 @@ namespace RealmWardens.EditorTools
             CreateWall(walls, new Vector3(-12f, 1f, 18f), new Vector3(6f, 2f, 1.5f), -20f, matStone);
             CreateWall(walls, new Vector3(4f, 1.5f, 26f), new Vector3(12f, 3f, 2f), 0f, matStone);
 
+            CombatSceneBuilder.BuildCamp(env, combat);
+            CombatSceneBuilder.AddNavMesh(env.gameObject);
+            CombatSceneBuilder.AddCombatServices(combat);
+
             var player = BuildPlayer(matPlayer);
+            CombatSceneBuilder.AddPlayerCombat(player, combat);
             var cameraTarget = new GameObject("CameraTarget").transform;
             cameraTarget.SetParent(player.transform, false);
             cameraTarget.localPosition = new Vector3(0f, 1f, 0f);

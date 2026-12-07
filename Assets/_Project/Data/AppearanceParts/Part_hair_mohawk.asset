@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 807b55e1bc8754297bbe3764285cfd6e, type: 3}
+  m_Name: Part_hair_mohawk
+  m_EditorClassIdentifier: RealmWardens.Character::RealmWardens.Character.AppearancePartDefinition
+  _id: hair_mohawk
+  _displayName: Mohawk
+  _slot: 2
+  _raceIds: []
+  _pieces:
+  - shape: 3
+    anchor: 2
+    position: {x: 0, y: 0.28, z: -0.03}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.1, y: 0.16, z: 0.6}
+    tint: 1
+    fixedColor: {r: 0, g: 0, b: 0, a: 0}
+  _meshPrefab: {fileID: 0}
+  _meshTint: 3

@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15449a5cd56ef4c9dafab9479288cb6d, type: 3}
+  m_Name: Class_gunner
+  m_EditorClassIdentifier: RealmWardens.Classes::RealmWardens.Classes.ClassDefinition
+  _id: gunner
+  _displayName: Gunner
+  _description: Fires in bursts, then reloads.
+  _weaponType: 6
+  _combatRange: 2
+  _statMultiplier:
+    maxHealth: 0.9
+    armor: 0.9
+    moveSpeed: 1
+    attackSpeed: 1.5
+    damage: 0.7
+    critChance: 1
+    attackRange: 1
+  _statFlat:
+    maxHealth: 0
+    armor: 0
+    moveSpeed: 0
+    attackSpeed: 0
+    damage: 0
+    critChance: 0
+    attackRange: 7
+  _basicAttack: {fileID: 11400000, guid: 45091e54861a54e55a706d68c59d51b8, type: 2}
+  _attackPattern:
+    comboLength: 1
+    comboFinisherMultiplier: 1
+    comboResetTime: 1.5
+    burstCount: 3
+    burstInterval: 0.12
+  _lifesteal: 0
+  _skillBranches:
+  - Gunslinger
+  - Demolition
+  - Engineer
+  _animatorOverride: {fileID: 22100000, guid: f3f1ab8143bd44492adcbeb229f49b2f, type: 2}
+  _weaponPrefab: {fileID: 0}
+  _weaponPieces:
+  - shape: 3
+    anchor: 3
+    position: {x: 0, y: -0.14, z: 0.04}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.08, y: 0.28, z: 0.1}
+    tint: 5
+    fixedColor: {r: 0.45, g: 0.47, b: 0.52, a: 1}
+  - shape: 2
+    anchor: 3
+    position: {x: 0, y: -0.33, z: 0.04}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.045, y: 0.06, z: 0.045}
+    tint: 5
+    fixedColor: {r: 0.15, g: 0.15, b: 0.17, a: 1}
+  - shape: 3
+    anchor: 3
+    position: {x: 0, y: -0.02, z: -0.05}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.06, y: 0.06, z: 0.12}
+    tint: 5
+    fixedColor: {r: 0.48, g: 0.32, b: 0.19, a: 1}

@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using RealmWardens.Character;
 using RealmWardens.Core.Character;
+using RealmWardens.Core.Combat;
 using RealmWardens.Core.Stats;
+using RealmWardens.Skills;
 using UnityEngine;
 
 namespace RealmWardens.Classes
 {
     /// <summary>
     /// A class / profession tied to one <see cref="WeaponType"/> (GDD 3.2). Saves refer to it by <see cref="Id"/>.
-    /// Basic attack (<c>SkillDefinition</c>) is added in Phase 3, the skill tree in Phase 4.
+    /// Basic attack + rhythm since Phase 3; the skill tree comes in Phase 4.
     /// </summary>
     [CreateAssetMenu(menuName = "RealmWardens/Classes/Class", fileName = "Class_")]
     public sealed class ClassDefinition : ScriptableObject
@@ -25,6 +27,14 @@ namespace RealmWardens.Classes
         [SerializeField] private StatBlock _statMultiplier = StatBlock.All(1f);
         [Tooltip("Added after the multiplier. Attack range (metres) comes from here.")]
         [SerializeField] private StatBlock _statFlat = new StatBlock(0f, 0f, 0f, 0f, 0f, 0f, 1.5f);
+
+        [Header("Combat (GDD 3.2)")]
+        [Tooltip("Automatic basic attack (targeting + effects).")]
+        [SerializeField] private SkillDefinition _basicAttack;
+        [Tooltip("Combo / burst rhythm of the basic attack. Attacks start every 1 / AttackSpeed seconds.")]
+        [SerializeField] private AttackPattern _attackPattern = AttackPattern.Single;
+        [Tooltip("Fraction of damage dealt healed back. Melee classes get a little (GDD 3.2).")]
+        [SerializeField, Range(0f, 0.5f)] private float _lifesteal;
 
         [Header("Skill tree preview (full tree in Phase 4)")]
         [SerializeField] private string[] _skillBranches = new string[3];
@@ -48,6 +58,10 @@ namespace RealmWardens.Classes
         public GameObject WeaponPrefab => _weaponPrefab;
         public PrimitivePiece[] WeaponPieces => _weaponPieces;
 
+        public SkillDefinition BasicAttack => _basicAttack;
+        public AttackPattern AttackPattern => _attackPattern;
+        public float Lifesteal => _lifesteal;
+
         public bool IsMelee => _combatRange == CombatRange.Melee;
 
         /// <summary>Stats for this class played by <paramref name="race"/>, plus optional level/skill/gear modifiers.</summary>
@@ -70,6 +84,13 @@ namespace RealmWardens.Classes
             _statFlat = flat;
             _skillBranches = branches ?? new string[3];
             _weaponPieces = weaponPieces ?? new PrimitivePiece[0];
+        }
+
+        public void EditorSetCombat(SkillDefinition basicAttack, AttackPattern pattern, float lifesteal)
+        {
+            _basicAttack = basicAttack;
+            _attackPattern = pattern;
+            _lifesteal = lifesteal;
         }
 #endif
     }

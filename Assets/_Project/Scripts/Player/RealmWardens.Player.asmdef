@@ -7,7 +7,9 @@
         "RealmWardens.Character",
         "RealmWardens.Classes",
         "RealmWardens.Data",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "RealmWardens.Combat",
+        "RealmWardens.Skills"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

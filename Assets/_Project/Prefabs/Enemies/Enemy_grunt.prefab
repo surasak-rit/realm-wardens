@@ -1,0 +1,214 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2470273282603571499
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3269730161656437032}
+  - component: {fileID: 9160653004552553361}
+  - component: {fileID: 8711089186240001947}
+  - component: {fileID: 6785073074998433948}
+  - component: {fileID: 1364044301172542201}
+  - component: {fileID: 618440276046250001}
+  - component: {fileID: 7673017345194314219}
+  - component: {fileID: 2207439082217436523}
+  - component: {fileID: 6688047588704900408}
+  - component: {fileID: 5816130625391519149}
+  m_Layer: 0
+  m_Name: Enemy_grunt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3269730161656437032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!195 &9160653004552553361
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.35
+  m_Speed: 3.5
+  m_Acceleration: 20
+  avoidancePriority: 50
+  m_AngularSpeed: 0
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.5
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 1
+--- !u!114 &8711089186240001947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32372eb2362734efcb37ba1929e73dd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Combat::RealmWardens.Combat.HealthComponent
+  _team: 2
+  _category: 0
+  _maxHealth: 100
+  _armor: 0
+  _radius: 0.4
+  _aimHeight: 0.8
+--- !u!114 &6785073074998433948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd931d8e60733418c8802db05b071fa8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Classes::RealmWardens.Classes.BasicAttack
+  _skill: {fileID: 0}
+  _pattern:
+    comboLength: 1
+    comboFinisherMultiplier: 1
+    comboResetTime: 1.5
+    burstCount: 1
+    burstInterval: 0.1
+  _faceTarget: 1
+--- !u!114 &1364044301172542201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55d0b3549a2094f00a582d8ab483ffc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Enemies::RealmWardens.Enemies.EnemyAI
+  _turnSpeed: 540
+  _stopFraction: 0.8
+  _repathInterval: 0.25
+--- !u!114 &618440276046250001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d614bf931be54750ba92db3fd8f9e50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Character::RealmWardens.Character.CharacterAppearance
+  _placeholderMaterial: {fileID: 2100000, guid: 5592d403978744c328514eea44769a72, type: 2}
+--- !u!114 &7673017345194314219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12fc7b9d803414386851602ff65d92e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Character::RealmWardens.Character.PlaceholderRigAnimator
+  _runCadence: 2.4
+  _walkCadence: 1.5
+  _legSwingDegrees: 48
+  _stepLift: 0.07
+  _armSwingDegrees: 50
+  _armSplayDegrees: 14
+  _runBounce: 0.07
+  _footfallSquash: 0.07
+  _runLeanDegrees: 12
+  _accelerationLean: 4
+  _turnLean: 6
+  _maxTurnLean: 14
+  _torsoTwistDegrees: 10
+  _moveBlendTime: 0.1
+  _breathRate: 1.6
+  _breathScale: 0.03
+  _idleBob: 0.02
+  _idleArmSway: 4
+  _attackDuration: 0.5
+  _hitDuration: 0.25
+  _deathDuration: 0.45
+  _hopHeight: 0.25
+  _hopDuration: 0.35
+  _victoryDuration: 1.2
+--- !u!114 &2207439082217436523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ae66cd51d40b481985597ba855eab11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Enemies::RealmWardens.Enemies.EnemyUnit
+  _definition: {fileID: 11400000, guid: cd97743bb727f42da91f506111cbdb35, type: 2}
+  _database: {fileID: 11400000, guid: 5274c1df55d2143eba7b90c823badbf8, type: 2}
+  _baseController: {fileID: 9100000, guid: fa9b8326cdfec4190b41428b3fc9c512, type: 2}
+  _projectilePrewarm: 4
+--- !u!114 &6688047588704900408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90f250bf2cc1c4098a6dcedd26a6b687, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Combat::RealmWardens.Combat.WorldHealthBar
+  _material: {fileID: 2100000, guid: 1a98b466cbe32465a9021efe067b2800, type: 2}
+  _height: 1.9
+  _size: {x: 1, y: 0.12}
+  _hideWhenFull: 1
+  _playerColor: {r: 0.3, g: 0.85, b: 0.35, a: 1}
+  _enemyColor: {r: 0.9, g: 0.25, b: 0.2, a: 1}
+  _obstacleColor: {r: 0.95, g: 0.75, b: 0.3, a: 1}
+  _backColor: {r: 0, g: 0, b: 0, a: 0.75}
+--- !u!114 &5816130625391519149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470273282603571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f889bfd990eb44ab3aec17e7eeef3cc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RealmWardens.Bootstrap::RealmWardens.Bootstrap.PooledObject

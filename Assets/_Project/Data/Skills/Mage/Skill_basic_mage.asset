@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-6626362069787323920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b55aa7364e24d468da15f70f6e7a347d, type: 3}
+  m_Name: Skill_basic_mage_Bolt
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.ProjectileEffect
+  _prefab: {fileID: 3368796784984285440, guid: b7081a0ab8c784d339c12a17a156ec12, type: 3}
+  _speed: 14
+  _homing: 1
+  _hitRadius: 0.3
+  _rangeMultiplier: 1.3
+  _explodeAtEnd: 1
+  _spread: 0
+  _onHit:
+  - {fileID: -1755879627316016294}
+--- !u!114 &-1755879627316016294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26f559b2d3e874ef2845b320f0a1b8be, type: 3}
+  m_Name: Skill_basic_mage_Burst
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.AreaDamageEffect
+  _center: 1
+  _radius: 1.4
+  _angle: 360
+  _multiplier: 1
+  _flags: 2
+  _maxTargets: 0
+  _onHit: []
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 348c17601e66f418f87aee388595d569, type: 3}
+  m_Name: Skill_basic_mage
+  m_EditorClassIdentifier: RealmWardens.Skills::RealmWardens.Skills.SkillDefinition
+  _id: basic_mage
+  _displayName: Arcane Bolt
+  _description: A homing bolt that bursts on impact (small area).
+  _targeting: 0
+  _range: 0
+  _cooldown: 0
+  _effects:
+  - {fileID: -6626362069787323920}

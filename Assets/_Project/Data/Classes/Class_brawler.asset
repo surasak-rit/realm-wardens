@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15449a5cd56ef4c9dafab9479288cb6d, type: 3}
+  m_Name: Class_brawler
+  m_EditorClassIdentifier: RealmWardens.Classes::RealmWardens.Classes.ClassDefinition
+  _id: brawler
+  _displayName: Brawler
+  _description: Very fast 3-hit punch combos with high critical chance.
+  _weaponType: 0
+  _combatRange: 0
+  _statMultiplier:
+    maxHealth: 1.1
+    armor: 1.1
+    moveSpeed: 1.05
+    attackSpeed: 1.6
+    damage: 0.6
+    critChance: 2
+    attackRange: 1
+  _statFlat:
+    maxHealth: 0
+    armor: 0
+    moveSpeed: 0
+    attackSpeed: 0
+    damage: 0
+    critChance: 0
+    attackRange: 1.2
+  _basicAttack: {fileID: 11400000, guid: 55c6623a859ea41db90a6b1066613c4e, type: 2}
+  _attackPattern:
+    comboLength: 3
+    comboFinisherMultiplier: 1.8
+    comboResetTime: 1.2
+    burstCount: 1
+    burstInterval: 0.1
+  _lifesteal: 0.03
+  _skillBranches:
+  - Combo
+  - Iron Body
+  - Chi
+  _animatorOverride: {fileID: 22100000, guid: f9e8903744b2347f89859ff00ac49d19, type: 2}
+  _weaponPrefab: {fileID: 0}
+  _weaponPieces:
+  - shape: 0
+    anchor: 3
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.2, y: 0.2, z: 0.2}
+    tint: 5
+    fixedColor: {r: 0.45, g: 0.47, b: 0.52, a: 1}
+  - shape: 0
+    anchor: 4
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.2, y: 0.2, z: 0.2}
+    tint: 5
+    fixedColor: {r: 0.45, g: 0.47, b: 0.52, a: 1}
+  - shape: 3
+    anchor: 3
+    position: {x: 0, y: -0.04, z: 0.08}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.16, y: 0.05, z: 0.05}
+    tint: 5
+    fixedColor: {r: 0.78, g: 0.81, b: 0.86, a: 1}
+  - shape: 3
+    anchor: 4
+    position: {x: 0, y: -0.04, z: 0.08}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.16, y: 0.05, z: 0.05}
+    tint: 5
+    fixedColor: {r: 0.78, g: 0.81, b: 0.86, a: 1}

@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15449a5cd56ef4c9dafab9479288cb6d, type: 3}
+  m_Name: Class_swordsman
+  m_EditorClassIdentifier: RealmWardens.Classes::RealmWardens.Classes.ClassDefinition
+  _id: swordsman
+  _displayName: Swordsman
+  _description: Balanced sword slashes in a wide arc in front.
+  _weaponType: 1
+  _combatRange: 0
+  _statMultiplier:
+    maxHealth: 1.15
+    armor: 1.15
+    moveSpeed: 1
+    attackSpeed: 1
+    damage: 1
+    critChance: 1
+    attackRange: 1
+  _statFlat:
+    maxHealth: 0
+    armor: 0
+    moveSpeed: 0
+    attackSpeed: 0
+    damage: 0
+    critChance: 0
+    attackRange: 1.8
+  _basicAttack: {fileID: 11400000, guid: 5ce131d3be7534d6a9a1637a134dae8e, type: 2}
+  _attackPattern:
+    comboLength: 1
+    comboFinisherMultiplier: 1
+    comboResetTime: 1.5
+    burstCount: 1
+    burstInterval: 0.1
+  _lifesteal: 0.03
+  _skillBranches:
+  - Blade Dance
+  - Guardian
+  - Sword Aura
+  _animatorOverride: {fileID: 22100000, guid: 4f7addb562f6a4ecd9e3a1c5053e1fa0, type: 2}
+  _weaponPrefab: {fileID: 0}
+  _weaponPieces:
+  - shape: 3
+    anchor: 3
+    position: {x: 0, y: 0, z: 0.42}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.06, y: 0.02, z: 0.62}
+    tint: 5
+    fixedColor: {r: 0.78, g: 0.81, b: 0.86, a: 1}
+  - shape: 3
+    anchor: 3
+    position: {x: 0, y: 0, z: 0.09}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.24, y: 0.04, z: 0.05}
+    tint: 5
+    fixedColor: {r: 0.79, g: 0.64, b: 0.15, a: 1}
+  - shape: 3
+    anchor: 3
+    position: {x: 0, y: 0, z: -0.01}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.045, y: 0.045, z: 0.15}
+    tint: 5
+    fixedColor: {r: 0.48, g: 0.32, b: 0.19, a: 1}

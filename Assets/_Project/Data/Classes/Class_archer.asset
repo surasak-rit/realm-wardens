@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15449a5cd56ef4c9dafab9479288cb6d, type: 3}
+  m_Name: Class_archer
+  m_EditorClassIdentifier: RealmWardens.Classes::RealmWardens.Classes.ClassDefinition
+  _id: archer
+  _displayName: Archer
+  _description: Precise single-target shots from very far away.
+  _weaponType: 5
+  _combatRange: 2
+  _statMultiplier:
+    maxHealth: 0.8
+    armor: 0.8
+    moveSpeed: 1.05
+    attackSpeed: 0.9
+    damage: 1.2
+    critChance: 1.5
+    attackRange: 1
+  _statFlat:
+    maxHealth: 0
+    armor: 0
+    moveSpeed: 0
+    attackSpeed: 0
+    damage: 0
+    critChance: 0
+    attackRange: 10
+  _basicAttack: {fileID: 11400000, guid: 1163ef93908e1490dbbcb973616c3c9a, type: 2}
+  _attackPattern:
+    comboLength: 1
+    comboFinisherMultiplier: 1
+    comboResetTime: 1.5
+    burstCount: 1
+    burstInterval: 0.1
+  _lifesteal: 0
+  _skillBranches:
+  - Sniper
+  - Multishot
+  - Trapper
+  _animatorOverride: {fileID: 22100000, guid: 1b7e6f2675cee46be9d477d56ae5512a, type: 2}
+  _weaponPrefab: {fileID: 0}
+  _weaponPieces:
+  - shape: 3
+    anchor: 4
+    position: {x: 0, y: 0.24, z: 0.07}
+    rotation: {x: -15, y: 0, z: 0}
+    scale: {x: 0.04, y: 0.4, z: 0.04}
+    tint: 5
+    fixedColor: {r: 0.48, g: 0.32, b: 0.19, a: 1}
+  - shape: 3
+    anchor: 4
+    position: {x: 0, y: -0.24, z: 0.07}
+    rotation: {x: 15, y: 0, z: 0}
+    scale: {x: 0.04, y: 0.4, z: 0.04}
+    tint: 5
+    fixedColor: {r: 0.48, g: 0.32, b: 0.19, a: 1}
+  - shape: 3
+    anchor: 4
+    position: {x: 0, y: 0, z: 0.02}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.06, y: 0.12, z: 0.06}
+    tint: 5
+    fixedColor: {r: 0.79, g: 0.64, b: 0.15, a: 1}
+  - shape: 3
+    anchor: 4
+    position: {x: 0, y: 0, z: -0.02}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: {x: 0.01, y: 0.86, z: 0.01}
+    tint: 5
+    fixedColor: {r: 1, g: 1, b: 1, a: 1}

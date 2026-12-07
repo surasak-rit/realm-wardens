@@ -1,0 +1,18 @@
+{
+    "name": "RealmWardens.Combat",
+    "rootNamespace": "RealmWardens.Combat",
+    "references": [
+        "RealmWardens.Core",
+        "RealmWardens.Bootstrap",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

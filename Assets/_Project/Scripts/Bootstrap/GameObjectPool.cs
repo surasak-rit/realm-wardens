@@ -41,6 +41,13 @@ namespace RealmWardens.Bootstrap
             _pool.Prewarm(prewarm);
         }
 
+        /// <summary>Creates up to <paramref name="count"/> more inactive instances now (call while loading).</summary>
+        public void Prewarm(int count)
+        {
+            EnsurePool();
+            _pool.Prewarm(count);
+        }
+
         public GameObject Spawn(Vector3 position, Quaternion rotation)
         {
             EnsurePool();

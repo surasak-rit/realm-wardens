@@ -1,0 +1,30 @@
+{
+    "name": "RealmWardens.Enemies",
+    "rootNamespace": "RealmWardens.Enemies",
+    "references": [
+        "RealmWardens.Core",
+        "RealmWardens.Bootstrap",
+        "RealmWardens.Character",
+        "RealmWardens.Classes",
+        "RealmWardens.Combat",
+        "RealmWardens.Skills",
+        "RealmWardens.Data",
+        "RealmWardens.Player",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ai.navigation",
+            "expression": "1.0.0",
+            "define": "RW_AI_NAVIGATION"
+        }
+    ],
+    "noEngineReferences": false
+}

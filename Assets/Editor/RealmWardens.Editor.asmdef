@@ -15,7 +15,11 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.InputSystem",
-        "Unity.Cinemachine"
+        "Unity.Cinemachine",
+        "RealmWardens.Combat",
+        "RealmWardens.Skills",
+        "RealmWardens.Enemies",
+        "Unity.AI.Navigation"
     ],
     "includePlatforms": [
         "Editor"
@@ -36,6 +40,11 @@
             "name": "com.unity.cinemachine",
             "expression": "3.0.0",
             "define": "RW_CINEMACHINE"
+        },
+        {
+            "name": "com.unity.ai.navigation",
+            "expression": "1.0.0",
+            "define": "RW_AI_NAVIGATION"
         }
     ],
     "noEngineReferences": false

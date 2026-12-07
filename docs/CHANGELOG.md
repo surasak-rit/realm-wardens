@@ -1,5 +1,100 @@
 # Changelog
 
+## 2026-12-07 — แก้ฉากที่สร้างแล้วอ้าง asset หาย (`_database` / `_tuning` เป็นค่าว่าง)
+**สาเหตุ**
+- ตัวสร้างฉากโหลด asset ก่อนเรียก `EditorSceneManager.NewScene(..., Single)` ซึ่งจะ unload asset ที่ไม่มีใครใช้
+  ตัวแปรที่ถือไว้จึงกลายเป็น object ที่ถูกทำลาย แล้วถูกบันทึกลงฉากเป็น `{fileID: 0}`
+  - CharacterCreation: `CharacterCreationController._database` ว่าง → ปุ่มในหน้าสร้างตัวละครใช้ไม่ได้
+  - Sandbox: `CombatServices._tuning` ว่าง (ค่าคริ/armor ของระบบต่อสู้)
+
+**แก้**
+- `CreationSceneBuilder.Build` โหลด CharacterDatabase หลังสร้างฉากใหม่
+- `CombatDataBuilder.Result.Reload()` โหลด asset ทุกตัวใหม่จาก path; `SceneBuilder` เรียกหลัง `NewScene`
+- `Diagnose Setup` ตรวจ `CombatServices._tuning` ในฉาก Sandbox เพิ่ม
+
+**ตรวจแล้ว**
+- คอมไพล์ assembly Editor ด้วย response file ของ Unity ผ่าน ไม่มี warning; ยังไม่ได้กด Build Scenes ใน Unity
+
+## 2026-12-07 — Phase 3: Combat Core (โค้ดเสร็จ รอตรวจใน Unity Editor)
+**ตัดสินใจกับผู้ใช้ (GDD ไม่ได้ระบุ)**
+- Armor ลดดาเมจแบบเปอร์เซ็นต์: `ดาเมจ × 100 / (100 + Armor)` ไม่มีวันเหลือ 0 (ขั้นต่ำ 1)
+- Passive ของ Elf (+15% ระยะ) ใช้กับคลาสระยะกลางและไกล (Lasher, Mage, Archer, Gunner)
+- ผู้เล่นตาย → เกิดใหม่ที่จุดเริ่มหลัง 3 วินาที HP เต็ม ศัตรูและค่ายคงความเสียหายไว้
+- ติดตั้ง package `com.unity.ai.navigation` (เพิ่มในเมนู Install Packages) โค้ดที่ใช้ครอบด้วย `#if RW_AI_NAVIGATION`
+
+**เพิ่ม — Core/Combat (pure C#, test นอก Unity ได้)**
+- `Team`/`TeamRules`, `TargetCategory` (ลำดับเป้า: ทหาร → อาคาร → สิ่งกีดขวาง), `DamageFlags`, `DamageInfo`, `DamageResult`
+- `DamageCalculator` (ดาเมจ × ตัวคูณ → คริ → armor, lifesteal), `CombatTuningValues` (คริ ×1.5, ค่าคงที่ armor 100)
+- `Health`, `StatusEffectSet` (Slow / Stun / Burn / Poison; ใส่ซ้ำได้ระยะนานกว่าและแรงกว่า; DoT ทุก 0.5 วิ)
+- `AttackPattern` + `AttackCycle` (โจมตีอัตโนมัติตาม AttackSpeed, คอมโบ, ยิงชุดแล้วรีโหลด)
+- `TargetMath` (ระยะถึงขอบตัว, กรวย, ลำดับเป้า, ดึง/ผลัก), `RacePassiveRules` (ทั้ง 4 เผ่า)
+
+**เพิ่ม — Unity**
+- `RealmWardens.Combat`: `HealthComponent`, `IDamageable`, `ITargetable`, `ICombatant`, `TargetRegistry`
+  (หาเป้าจากลิสต์ ไม่ใช้ physics layer), event `DamageDealtEvent`/`UnitKilledEvent`/`FortressDestroyedEvent`/`PlayerDiedEvent`/`PlayerRespawnedEvent`,
+  `CombatTuning` (SO), `CombatServices`, `PrefabPools`, `DamageNumbers` (TMP วนใช้ซ้ำ), `WorldHealthBar` (quad 2 ชิ้นหันเข้ากล้อง)
+- `RealmWardens.Skills`: `SkillDefinition` = targeting + list ของ `SkillEffect` (sub-asset):
+  `DamageEffect`, `AreaDamageEffect` (วงกลม/กรวย), `ProjectileEffect` + `Projectile` (pool), `ApplyStatusEffect`, `HealEffect`, `DisplaceEffect`
+- `ClassDefinition`: `BasicAttack`, `AttackPattern`, `Lifesteal`; component `BasicAttack` (ใช้ร่วมกันทั้งผู้เล่น ศัตรู ป้อม)
+- `PlayerCombat` (stat → HP/armor, passive เผ่า, lifesteal, คลาสประชิดเดินช้าลงตอนฟัน, ท่า hit/ตาย/ชนะ), `PlayerRespawn`;
+  `PlayerCharacterLoader` เรียก `PlayerCombat.Setup` (ไม่ได้แก้ `PlayerController` / `PlayerAnimator`)
+- `RealmWardens.Enemies`: `EnemyDefinition` (เผ่า + คลาส + stat), `EnemyUnit` (humanoid + อาวุธ + การโจมตีของคลาสเหมือนผู้เล่น
+  สร้างหน้าตาครั้งเดียวตอน prewarm pool), `EnemyAI` (NavMeshAgent หรือเดินตรงถ้าไม่มี NavMesh), `EnemySpawner`, `EnemyFortress`
+  (ยิงกลับ ส่งทหาร ถล่มเมื่อ HP หมด), `Destructible`, `NavMeshRuntimeBaker` (bake ตอนเริ่มฉาก)
+- การโจมตีปกติครบ 7 คลาส (เป็น data ทั้งหมด): Brawler คอมโบ 3 จังหวะ (ครั้งที่ 3 ×1.8) / Swordsman ฟันกรวย 120° /
+  Crusher ทุบพื้นเป็นวง + stun 0.6 วิ / Mage ลูกเวทติดตามแตกเป็นวง / Lasher กวาดกรวย 90° สูงสุด 4 เป้า ช้าลง 40% และดึงเข้า /
+  Archer ลูกธนูเป้าเดียว / Gunner ยิงชุด 3 นัดแล้วรีโหลด; คลาสประชิดได้ lifesteal 3%
+- Editor: `CombatDataBuilder` (เมนู `Data → Build Combat Data` / `Reset Combat Data to Defaults`), `CombatSceneBuilder`
+  (Sandbox: ค่ายศัตรูที่ (14, 0, 34) มีป้อม + spawner 2 จุด + รั้วไม้ทำลายได้ 3 ช่วง, NavMeshSurface, CombatServices, ระบบต่อสู้ของผู้เล่น)
+- `GameObjectPool.Prewarm(int)`; `Diagnose Setup` ตรวจว่าทุกคลาสมีการโจมตีปกติและมี CombatTuning
+
+**ยังไม่ได้ทำในเฟสนี้**
+- Sealbreaker (ต้องมี Essence — Phase 5), effect Dash/Buff/Summon/PlaceTurret และ SkillCaster/cooldown (Phase 4 พร้อม skill tree)
+- โบนัส EXP/Gold ของ Human มีสูตรแล้ว (`RacePassiveRules.RewardMultiplier`) แต่ยังไม่มี EXP/Gold ให้คูณ (Phase 4)
+
+**ตรวจแล้ว**
+- คอมไพล์ทุก assembly แยกตาม asmdef ด้วย reference/define ของ Unity 6000.6.12f1 ผ่าน ไม่มี warning ทั้งกรณีมีและไม่มี AI Navigation 2.0.17
+- `tools/CoreTests` 98 passed (+23 test ใหม่) — เครื่องนี้มีแต่ .NET 10 จึงรันผ่านสำเนา csproj ที่เปลี่ยนเป็น net10.0
+
+**ยังไม่ได้ตรวจ**
+- ยังไม่ได้เปิดใน Unity Editor: การ bake NavMesh, ความรู้สึกของแต่ละคลาส, balance, GC alloc ใน Profiler
+
+## 2026-12-07 — ปรับท่าเดิน/วิ่งของตัวละคร placeholder ให้มีชีวิตขึ้น
+**แก้**
+- `PlaceholderRigAnimator` เขียนใหม่ (API เดิมทั้งหมด):
+  - ก้าวเท้า: ขาแกว่งกว้างขึ้น (48°) และยกเท้าข้างที่กำลังก้าวไปข้างหน้า
+  - แขนแกว่งสวนขา (50°) และกางออกด้านข้างตอนวิ่ง เพื่อให้มองเห็นจากกล้องมุมสูง 55°
+  - ตัวเด้งขึ้นลงตามจังหวะก้าว ยุบตัวเล็กน้อยทุกครั้งที่เท้าแตะพื้น เอนไปข้างหน้าตามความเร็ว
+    เอนเพิ่มตอนเร่ง เอนหลังตอนเบรก และเอนเข้าโค้งตอนเลี้ยว ลำตัวบิดตามก้าว
+  - ยืนนิ่ง: หายใจ (ลำตัวขยาย) แขนแกว่งเบา ๆ หัวเอียง/พยักช้า ๆ
+  - เปลี่ยนจากยืนเป็นวิ่งแบบค่อย ๆ ไล่ ไม่กระตุก, จังหวะก้าวเร็วขึ้นตามความเร็ว
+- เปลี่ยนชื่อ field ที่ serialize ไว้ ฉากที่สร้างก่อนหน้านี้จึงได้ค่าใหม่ทันทีโดยไม่ต้องสร้างฉากใหม่
+
+**ตรวจแล้ว**
+- คอมไพล์ assembly Character ด้วย response file ของ Unity ผ่าน ไม่มี warning
+
+**ยังไม่ได้ตรวจ**
+- ยังไม่ได้ดูใน Play Mode จริง
+
+## 2026-12-07 — แก้: material เป็นสีม่วง (ไม่มี URP Pipeline Asset)
+**สาเหตุ**
+- โปรเจกต์ไม่มี URP asset จริง (QualitySettings ชี้ไปยัง GUID ที่ไม่มีไฟล์, Graphics → Default Render Pipeline ว่าง)
+  Unity จึงใช้ Built-in renderer และ material ที่ใช้ shader URP เลยกลายเป็นสี magenta
+
+**แก้**
+- `ProjectSetup.ConfigureUrpMobile` — ถ้าหา URP asset ที่ชื่อมีคำว่า "mobile" ไม่เจอ จะสร้าง
+  `Assets/_Project/Settings/Mobile_RPAsset.asset` + `Mobile_Renderer.asset` ให้เอง (ขั้นตอนเดียวกับเมนู Create ของ URP)
+  แล้วตั้งเป็น Graphics → Default Render Pipeline และใส่ใน quality level "Mobile" กับทุก level ที่ asset ว่างหรือชี้ไปยังไฟล์ที่ถูกลบ
+- เมนูใหม่ `Tools/RealmWardens/Setup/Fix Pink Materials (Create + Assign URP Asset)` (ขั้นตอน 2 ก็เรียกส่วนนี้เหมือนกัน)
+- `Diagnose Setup` ตรวจว่ามี render pipeline ตั้งไว้หรือยัง
+
+**ตรวจแล้ว**
+- คอมไพล์ assembly Editor ด้วย response file ของ Unity 6000.6.12f1 ผ่าน ไม่มี warning
+- `tools/CoreTests` รันไม่ได้บนเครื่องนี้ (dotnet restore หา ref pack net8.0 ไม่เจอ) — การแก้ครั้งนี้อยู่ใน Editor อย่างเดียว ไม่กระทบ Core
+
+**ยังไม่ได้ตรวจ**
+- ยังไม่ได้กดเมนูใน Unity Editor จริง
+
 ## 2026-12-07 — แก้: หน้าสร้างตัวละครกดปุ่มไม่ได้ (`CharacterDatabase is not assigned`)
 **แก้**
 - `CharacterDatabaseLocator` — ถ้าฉากไม่ได้ผูก `CharacterDatabase` ไว้ ใน Editor จะโหลดจาก `Assets/_Project/Data/CharacterDatabase.asset`
