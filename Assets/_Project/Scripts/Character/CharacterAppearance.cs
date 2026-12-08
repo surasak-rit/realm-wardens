@@ -38,6 +38,7 @@ namespace RealmWardens.Character
         private Transform _rigRoot;
         private Dictionary<string, Transform> _bonesByName;
         private Animator _rigAnimator;
+        private ChibiRig _chibi;
         private bool _usesPlaceholderRig;
 
         private struct TintedRenderer
@@ -58,6 +59,9 @@ namespace RealmWardens.Character
 
         /// <summary>True when the primitive placeholder rig is used (animate it with <see cref="PlaceholderRigAnimator"/>).</summary>
         public bool IsPlaceholderRig => _visualRoot != null && _usesPlaceholderRig;
+
+        /// <summary>The generated chibi rig (CharacterArt-Chibi), or null for other rigs.</summary>
+        public ChibiRig Chibi => _chibi;
 
         /// <summary>Raised after every <see cref="Build"/>.</summary>
         public event System.Action Built;
@@ -90,6 +94,16 @@ namespace RealmWardens.Character
 
             if (race.RigPrefab != null) BuildHumanoidRig(race.RigPrefab);
             else BuildPlaceholderRig();
+
+            if (_chibi != null)
+            {
+                // Race proportions and the base hair are baked into the chibi meshes; primitive race features and
+                // appearance parts would not fit it (chibi part swapping arrives in Phase C2).
+                _visualRoot.localScale = Vector3.one;
+                ApplyColors(profile);
+                Built?.Invoke();
+                return;
+            }
 
             AddPieces(race.FeaturePieces);
             foreach (var slot in AppearanceSlots.All)
@@ -150,6 +164,7 @@ namespace RealmWardens.Character
             _rigRoot = null;
             _bonesByName = null;
             _rigAnimator = null;
+            _chibi = null;
             _anchors.Clear();
             _tinted.Clear();
             _weaponObjects.Clear();
@@ -197,6 +212,16 @@ namespace RealmWardens.Character
             _anchors[PartAnchor.LegRight] = Bone(HumanBodyBones.RightUpperLeg) ?? _rigRoot;
             _anchors[PartAnchor.LegLeft] = Bone(HumanBodyBones.LeftUpperLeg) ?? _rigRoot;
             _rigAnimator = animator != null && animator.isHuman ? animator : null;
+
+            _chibi = rig.GetComponent<ChibiRig>();
+            if (_chibi != null)
+            {
+                // Old primitive weapons expect the placeholder hand frame; the chibi rig provides matching anchors.
+                if (_chibi.WeaponAnchorRight != null) _anchors[PartAnchor.HandRight] = _chibi.WeaponAnchorRight;
+                if (_chibi.WeaponAnchorLeft != null) _anchors[PartAnchor.HandLeft] = _chibi.WeaponAnchorLeft;
+                var back = _chibi.GetSocket(Core.Chibi.ChibiBones.SocketBack);
+                if (back != null) _anchors[PartAnchor.Back] = back;
+            }
             if (_rigAnimator == null)
                 Debug.LogWarning($"[Appearance] Rig '{rigPrefab.name}' has no Humanoid Animator; parts attach to its root.", this);
         }
@@ -248,6 +273,9 @@ namespace RealmWardens.Character
 
         private void ApplyCachedColors()
         {
+            if (_chibi != null)
+                _chibi.ApplyColors(_colors[(int)ColorChannel.Skin], _colors[(int)ColorChannel.Hair],
+                    _colors[(int)ColorChannel.Eyes], _colors[(int)ColorChannel.Outfit]);
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             for (int i = 0; i < _tinted.Count; i++)
             {

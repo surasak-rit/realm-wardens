@@ -1,5 +1,47 @@
 # Changelog
 
+## 2026-12-08 — ตัวละคร Chibi 3D: MVP Phase C1 (Rig & Kit) ตาม `docs/CharacterArt-Chibi.md`
+**Core (pure C#, test นอก Unity ได้) — `Core/Chibi/`**
+- `ChibiBodySpec` ค่าตาราง 2.1 ครบ 4 เผ่า + Build B (`WithBuild`, ความสูงกระดูกเท่าเดิม), `ChibiSkeleton` สูตรหัวข้อ 3.2
+  (+ FaceRig ที่ระดับตา, socket หัวข้อ 4), ชื่อกระดูก Mixamo ไม่มี prefix (`ChibiBones`)
+- MeshKit: `RingMesh` (lattice ร่วม) → `Primitives` Lathe/Ellipsoid/Cap (ขอบหยัก)/Capsule (เรียว)/Cone/Disc,
+  `MeshData.Append` (transform + deform + normal เรียบต่อชิ้น + AO ปลอมใน uv1 + region ใน alpha),
+  `SkinBinding` Rigid / Chain (blend 2 กระดูกแบบ smoothstep รอบข้อต่อ), `EllipsoidSurface` แปะตา/ปาก/คิ้วบนหัว
+- Recipe: `ChibiBodyRecipe` (792 tris), `ChibiHeadRecipe` หัว+หู+จมูก+ปาก+คิ้ว+ตา 3 ชั้น ผูก FaceRig (640),
+  `ChibiHairRecipe.ShortMessy` `hair_short_messy` (324) — รวม 1,756 tris (งบ 3,000)
+- `RegionPalette` + `RegionColorBaker` (bake สีผู้เล่นลง vertex color ตาม region, alpha เก็บ region id)
+- Test ใหม่: `ChibiSkeletonTests`, `ChibiMeshKitTests` (winding ชี้ออก, normal ไม่ NaN), `ChibiRecipeTests`
+  (งบ tris ทุกเผ่า×Build, weight ≤ 2 กระดูกรวม 1, หัวสูง ±3% ของ totalH, ตาผูก FaceRig), `RegionColorBakerTests`
+
+**Runtime**
+- `Character/RaceBodySpec` (SO), `ChibiRig` (ชิ้น SMR, socket, anchor อาวุธเดิม, bake สีลง mesh copy ต่อตัว — ไม่ใช้ MPB),
+  `FaceRigController` กะพริบตาทุก 3–5 วิ (SeededRandom, ไม่ alloc)
+- `CharacterAppearance`: ถ้า rig มี `ChibiRig` → ข้าม primitive ของเผ่า/ชิ้นส่วน, ไม่คูณ race scale ซ้ำ,
+  มือใช้ anchor ที่ตรงกับเฟรมอาวุธ placeholder เดิม, ย้อมสีผ่าน `ChibiRig.ApplyColors`
+- Shader `RealmWardens/ChibiToon` (URP, SRP Batcher): toon 2 band + `_ShadowTint`, rim เฉพาะด้านสว่าง, เงา main light,
+  ShadowCaster/DepthOnly, region 9 emissive ×2, `_HitFlash`, AO จาก uv1, fog
+
+**Editor — `Tools/RealmWardens/Build/Chibi Characters/`**
+- `Build All`: สร้าง `Data/RaceBodySpecs/*`, `Art/Materials/ChibiToon.mat`, mesh `.asset` (ไม่มี FBX) ที่
+  `Art/Characters/Human/Meshes`, Avatar Humanoid `Human_A_Avatar.asset`, prefab `Prefabs/Characters/Chibi_Human_A.prefab`
+  — รันซ้ำได้ เขียนทับ asset เดิม GUID ไม่เปลี่ยน; จบด้วย Validate อัตโนมัติ
+- คลิป placeholder `Art/Animations/Chibi/Chibi_Idle/Run/Hit/Death/Victory/Attack` สร้างจากท่าที่กำหนดเป็นมุมกระดูก
+  แล้วแปลงเป็น muscle ด้วย `HumanPoseHandler` (retarget ทุกเผ่าได้) → ใส่ใน `AOC_ChibiDefault` และช่องที่ยังว่างของ AOC ทุกคลาส
+  (คลิปจริงที่ใส่ไว้แล้วจะไม่ถูกทับ)
+- `Validate` ตรวจ avatar.isHuman, tris ≤ 3,000, shader, skinning 2 กระดูก, ความสูง, socket, คลิป
+- `Use Chibi Human In Game` / `Revert Human To Placeholder Rig` (เปิด/ปิดใช้ในเกม — ค่าเริ่มต้นเกมยังเหมือนเดิม)
+
+**ต่างจากเอกสาร (ตั้งใจ)**
+- MeshKit/recipe/baker อยู่ใน `Core/Chibi` แทน `Editor/CharacterGen` เพื่อให้ test ด้วย `tools/CoreTests` ได้ (CLAUDE.md §7)
+- normal เรียบต่อ primitive (ไม่มีขอบคมใน C1) แทน smoothing ตามมุม 50°; ยังไม่รวม mesh เป็นชิ้นเดียว (`CharacterMeshCombiner` → C2)
+- นิ้วโป้งไม่ map ใน Avatar (กระดูกเดียว), ขนตา/outline/`ChibiToon_Flash` ยังไม่ทำ
+- GDD ข้อ 2 ยังเขียนว่า MaterialPropertyBlock — chibi ใช้ bake vertex color ตามเอกสาร 8.2 (รอผู้ใช้อนุมัติก่อนแก้ GDD)
+
+**ตรวจแล้ว**
+- CoreTests 133 ผ่าน; runtime คอมไพล์กับ UnityEngine 2021.3 DLL ไม่มี warning ใหม่;
+  editor builder คอมไพล์กับ UnityEditor 2021.1 reference ผ่าน (ยังไม่ได้รันใน Unity จริง)
+- render ด้วย Python จาก mesh/weight จริง: ท่า idle/run/ฟัน/ชนะ/ตาย หมุนถูกทิศ
+
 ## 2026-12-07 — ปรับ UI ให้สมดุล ตัวหนังสือ/คอมโพเนนต์ไม่ใหญ่จนล้นจอ
 **สาเหตุ**
 - Canvas ใช้ `matchWidthOrHeight = 0` (ยึดความกว้างอย่างเดียว) → จอกว้าง/Game view แนวนอนหรือ Free Aspect
