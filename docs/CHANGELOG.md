@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08 — แก้ compile error ใน Unity 6: `GetInstanceID()` ถูก obsolete
+- `FaceRigController` ใช้ seed จาก `StableHash(name)` + ตัวนับ static แทน `GetInstanceID()` (แต่ละหน้ายังกะพริบไม่พร้อมกัน)
+
 ## 2026-12-08 — ตัวละคร Chibi 3D: MVP Phase C1 (Rig & Kit) ตาม `docs/CharacterArt-Chibi.md`
 **Core (pure C#, test นอก Unity ได้) — `Core/Chibi/`**
 - `ChibiBodySpec` ค่าตาราง 2.1 ครบ 4 เผ่า + Build B (`WithBuild`, ความสูงกระดูกเท่าเดิม), `ChibiSkeleton` สูตรหัวข้อ 3.2

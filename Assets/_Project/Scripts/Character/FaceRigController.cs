@@ -14,6 +14,9 @@ namespace RealmWardens.Character
         [SerializeField] private float _blinkDuration = 0.08f;
         [SerializeField, Range(0.01f, 1f)] private float _closedScale = 0.1f;
 
+        // Each face gets its own blink rhythm. A counter avoids GetInstanceID (obsolete in Unity 6.x).
+        private static int s_faceCount;
+
         private SeededRandom _random;
         private float _nextBlink;
         private float _blinkEnd;
@@ -27,7 +30,7 @@ namespace RealmWardens.Character
 
         private void OnEnable()
         {
-            _random ??= new SeededRandom(GetInstanceID());
+            _random ??= new SeededRandom(StableHash.Combine(StableHash.Fnv1a(name), ++s_faceCount));
             ScheduleNext(Time.time);
         }
 
